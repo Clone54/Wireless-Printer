@@ -188,21 +188,23 @@ function startTelegramPoller() {
               const pageList = await getSelectedPageList(localPath, ext, 'all', '');
               const sheetsPerCopy = pageList.length;
               const totalPages = sheetsPerCopy * copies;
-              let sheetIsColor = pageList.map(() => !isGray);
+              let sheetColorPcts = pageList.map(() => 0);
               if (!isGray) {
                 if (ext === '.pdf') {
-                  const pcm = await detectPdfPageColors(localPath, Math.max(...pageList, 1));
-                  sheetIsColor = pageList.map(p => pcm[p] !== false);
+                  const pctMap = await detectPdfPageColorPcts(localPath, Math.max(...pageList, 1));
+                  sheetColorPcts = pageList.map(p => pctMap[p] || 0);
                 } else {
-                  const ic = await detectImageIsColor(localPath);
-                  sheetIsColor = pageList.map(() => ic);
+                  const imgPct = await detectImageColorPct(localPath);
+                  sheetColorPcts = pageList.map(() => imgPct);
                 }
               }
+              const sheetIsColor = sheetColorPcts.map(pct => !isGray && pct > 0.08);
               const colorSheets = sheetIsColor.filter(Boolean).length * copies;
               const bwSheets = totalPages - colorSheets;
               const effColorMode = (colorSheets > 0 && bwSheets > 0) ? `Mixed (${colorSheets}C+${bwSheets}B)` : (colorSheets > 0 ? 'Color' : 'B&W');
               const effInk = colorSheets === 0 ? 'MONO' : 'COLOR';
-              const costBdt = computeDueBdt(colorSheets, bwSheets);
+              const rawCost = sheetColorPcts.reduce((sum, pct) => sum + getTierCostByColorPct(pct, isGray), 0) * copies;
+              const costBdt = Math.round(rawCost);
               const envVars = { PPD: PPD_PATH, PRINTER: 'epson_l3210', CUPS_SERVERROOT: '/etc/cups' };
               const cupsOpts = ['-o', `PageSize=${paper}`, '-o', `media=${paper}`, '-o', `Ink=${effInk}`, '-o', 'MediaType=PLAIN_NORMAL', '-o', 'fit-to-page', '-o', 'outputorder=reverse'];
               if (orientation === 'landscape') cupsOpts.push('-o', 'landscape');
@@ -259,14 +261,21 @@ function startTelegramPoller() {
               const pageList = await getSelectedPageList(localPath, ext, 'all', '');
               const sheetsPerCopy = pageList.length;
               const totalPages = sheetsPerCopy * copies;
-              let sheetIsColor = pageList.map(() => !isGray);
-              if (!isGray && ext === '.pdf') {
-                const pcm = await detectPdfPageColors(localPath, Math.max(...pageList, 1));
-                sheetIsColor = pageList.map(p => pcm[p - 1] !== false);
+              let sheetColorPcts = pageList.map(() => 0);
+              if (!isGray) {
+                if (ext === '.pdf') {
+                  const pctMap = await detectPdfPageColorPcts(localPath, Math.max(...pageList, 1));
+                  sheetColorPcts = pageList.map(p => pctMap[p] || 0);
+                } else {
+                  const imgPct = await detectImageColorPct(localPath);
+                  sheetColorPcts = pageList.map(() => imgPct);
+                }
               }
+              const sheetIsColor = sheetColorPcts.map(pct => !isGray && pct > 0.08);
               const colorSheets = sheetIsColor.filter(Boolean).length * copies;
               const bwSheets = (sheetsPerCopy * copies) - colorSheets;
-              const costBdt = (colorSheets * rateColorBdt) + (bwSheets * rateBwBdt);
+              const rawCost = sheetColorPcts.reduce((sum, pct) => sum + getTierCostByColorPct(pct, isGray), 0) * copies;
+              const costBdt = Math.round(rawCost);
               const effInk = colorSheets > 0 ? 'COLOR' : 'MONO';
               const effColorMode = (colorSheets > 0 && bwSheets > 0) ? `Mixed (${colorSheets}C+${bwSheets}B)` : (colorSheets > 0 ? 'Color' : 'B&W');
               const envVars = { PPD: PPD_PATH, PRINTER: 'epson_l3210', CUPS_SERVERROOT: '/etc/cups' };
@@ -386,20 +395,30 @@ function startTelegramPoller() {
               await telegramApi('sendMessage', { chat_id: chatId, text: `${authVal ? '✅ Authorized' : '🔒 Revoked'} ${u.email}` });
             }
           } else if (cmd === '/rates') {
-            const c = parseFloat(parts[1]);
-            const b = parseFloat(parts[2]);
-            if (!Number.isFinite(c) || !Number.isFinite(b) || c < 0 || b < 0 || c > 500 || b > 500) {
-              await telegramApi('sendMessage', { chat_id: chatId, text: `Usage: /rates <color> <bw>\nExample: /rates 4 3\nCurrent: Color=${rateColorBdt}, B&W=${rateBwBdt}` });
-            } else {
-              rateColorBdt = Math.round(c * 100) / 100;
-              rateBwBdt = Math.round(b * 100) / 100;
-              dbCache.rates = { colorBdt: rateColorBdt, bwBdt: rateBwBdt };
-              if (db) {
-                db.collection('settings').doc('pricing').set({
-                  colorBdt: rateColorBdt, bwBdt: rateBwBdt, updatedBy: 'telegram', updatedAt: new Date().toISOString()
-                }, { merge: true }).catch(() => {});
+            if (parts.length >= 6) {
+              const t1 = parseFloat(parts[1]), t2 = parseFloat(parts[2]), t3 = parseFloat(parts[3]), t4 = parseFloat(parts[4]), b = parseFloat(parts[5]);
+              if ([t1, t2, t3, t4, b].some(v => !Number.isFinite(v) || v < 0 || v > 500)) {
+                await telegramApi('sendMessage', { chat_id: chatId, text: 'Invalid values. Usage: /rates <0-5%> <6-10%> <10-15%> <>15%> <bw>\nExample: /rates 2.5 3 4 5 3' });
+              } else {
+                rateColorT1Bdt = Math.round(t1 * 100) / 100;
+                rateColorT2Bdt = Math.round(t2 * 100) / 100;
+                rateColorT3Bdt = Math.round(t3 * 100) / 100;
+                rateColorT4Bdt = Math.round(t4 * 100) / 100;
+                rateColorBdt = rateColorT3Bdt;
+                rateBwBdt = Math.round(b * 100) / 100;
+                dbCache.rates = getCurrentRatesObj();
+                if (db) {
+                  db.collection('settings').doc('pricing').set({
+                    ...getCurrentRatesObj(), updatedBy: 'telegram', updatedAt: new Date().toISOString()
+                  }, { merge: true }).catch(() => {});
+                }
+                await telegramApi('sendMessage', { chat_id: chatId, text: `✅ Updated rates:\n• 0-5%: ${rateColorT1Bdt} BDT\n• 6-10%: ${rateColorT2Bdt} BDT\n• 10-15%: ${rateColorT3Bdt} BDT\n• >15%: ${rateColorT4Bdt} BDT\n• B&W: ${rateBwBdt} BDT` });
               }
-              await telegramApi('sendMessage', { chat_id: chatId, text: `✅ Rates updated: Color = ${rateColorBdt} BDT, B&W = ${rateBwBdt} BDT` });
+            } else {
+              await telegramApi('sendMessage', {
+                chat_id: chatId,
+                text: `Usage: /rates <0-5%> <6-10%> <10-15%> <>15%> <bw>\nExample: /rates 2.5 3 4 5 3\nCurrent: 0-5%=${rateColorT1Bdt}, 6-10%=${rateColorT2Bdt}, 10-15%=${rateColorT3Bdt}, >15%=${rateColorT4Bdt}, B&W=${rateBwBdt}`
+              });
             }
           } else if (cmd === '/help') {
             await telegramApi('sendMessage', {
@@ -551,6 +570,21 @@ const PRINT_TOKEN = process.env.PRINT_TOKEN || 'changeme123';
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'firozahmedshoykot44@gmail.com').toLowerCase();
 let rateColorBdt = 4;
 let rateBwBdt = 3;
+let rateColorT1Bdt = 2.5; // 0-5% color
+let rateColorT2Bdt = 3;   // 6-10% color
+let rateColorT3Bdt = 4;   // 10-15% color
+let rateColorT4Bdt = 5;   // >15% color
+
+function getCurrentRatesObj() {
+  return {
+    colorBdt: rateColorBdt,
+    bwBdt: rateBwBdt,
+    t1Bdt: rateColorT1Bdt,
+    t2Bdt: rateColorT2Bdt,
+    t3Bdt: rateColorT3Bdt,
+    t4Bdt: rateColorT4Bdt
+  };
+}
 let queuePaused = false;
 const PPD_PATH = '/etc/cups/ppd/epson_l3210.ppd';
 const JOBS_DIR = '/tmp/jobs';
@@ -599,7 +633,7 @@ const memoryUserDues = {};
 const dbCache = {
   loaded: false,
   lastAttemptMs: 0,
-  rates: { colorBdt: 4, bwBdt: 3 },
+  rates: { colorBdt: 4, bwBdt: 3, t1Bdt: 2.5, t2Bdt: 3, t3Bdt: 4, t4Bdt: 5 },
   summary: { totalJobs: 0, totalPages: 0, colorPages: 0, bwPages: 0 },
   users: {},
   jobs: []
@@ -634,7 +668,11 @@ async function ensureDbCacheLoaded() {
       const rd = rateDoc.data();
       if (typeof rd.colorBdt === 'number' && rd.colorBdt >= 0) rateColorBdt = rd.colorBdt;
       if (typeof rd.bwBdt === 'number' && rd.bwBdt >= 0) rateBwBdt = rd.bwBdt;
-      dbCache.rates = { colorBdt: rateColorBdt, bwBdt: rateBwBdt };
+      if (typeof rd.t1Bdt === 'number' && rd.t1Bdt >= 0) rateColorT1Bdt = rd.t1Bdt;
+      if (typeof rd.t2Bdt === 'number' && rd.t2Bdt >= 0) rateColorT2Bdt = rd.t2Bdt;
+      if (typeof rd.t3Bdt === 'number' && rd.t3Bdt >= 0) rateColorT3Bdt = rd.t3Bdt;
+      if (typeof rd.t4Bdt === 'number' && rd.t4Bdt >= 0) rateColorT4Bdt = rd.t4Bdt;
+      dbCache.rates = getCurrentRatesObj();
     }
 
     if (sumDoc.exists) {
@@ -702,7 +740,7 @@ let espPrinterStatus = 'Unknown';
 let espWifiSsid = '';
 
 function computeDueBdt(colorPages, bwPages) {
-  return (Number(colorPages || 0) * rateColorBdt) + (Number(bwPages || 0) * rateBwBdt);
+  return Math.round((Number(colorPages || 0) * rateColorBdt) + (Number(bwPages || 0) * rateBwBdt));
 }
 
 function decodeFilename(name) {
@@ -868,8 +906,18 @@ async function getSelectedPageList(filePath, ext, pageMode, customPages) {
 }
 
 
-async function detectPdfPageColors(filePath, totalPdfPages) {
-  const map = {};
+function getTierCostByColorPct(colorPct, isGray) {
+  if (isGray) return rateBwBdt;
+  const pct = Number(colorPct) || 0;
+  if (pct <= 0.08) return rateBwBdt;       // pure B&W page
+  if (pct <= 5) return rateColorT1Bdt;     // 0-5% color -> 2.5 BDT
+  if (pct <= 10) return rateColorT2Bdt;    // 6-10% color -> 3 BDT
+  if (pct <= 15) return rateColorT3Bdt;    // 10-15% color -> 4 BDT
+  return rateColorT4Bdt;                   // >15% color -> 5 BDT
+}
+
+async function detectPdfPageColorPcts(filePath, totalPdfPages) {
+  const pctMap = {};
   try {
     const res = await runFilter('gs', ['-q', '-o', '-', '-sDEVICE=inkcov', filePath], null);
     const lines = res.stdout.toString('utf8').split(/\r?\n/).filter(l => l.includes('CMYK'));
@@ -880,26 +928,42 @@ async function detectPdfPageColors(filePath, totalPdfPages) {
           const c = parseFloat(m[1]) || 0;
           const mag = parseFloat(m[2]) || 0;
           const y = parseFloat(m[3]) || 0;
-          map[idx + 1] = (c > 0.001 || mag > 0.001 || y > 0.001);
+          // Convert CMYK fractions into page color coverage percentage (0..100)
+          const pct = Math.min(100, Math.round(Math.max(c, mag, y, (c + mag + y) / 2) * 1000) / 10);
+          pctMap[idx + 1] = pct;
         }
       });
-      return map;
+      return pctMap;
     }
   } catch (e) {}
-  for (let p = 1; p <= totalPdfPages; p++) map[p] = true;
+  for (let p = 1; p <= totalPdfPages; p++) pctMap[p] = 8;
+  return pctMap;
+}
+
+async function detectPdfPageColors(filePath, totalPdfPages) {
+  const pctMap = await detectPdfPageColorPcts(filePath, totalPdfPages);
+  const map = {};
+  for (let p = 1; p <= totalPdfPages; p++) {
+    map[p] = (pctMap[p] || 0) > 0.08;
+  }
   return map;
 }
 
-async function detectImageIsColor(filePath) {
+async function detectImageColorPct(filePath) {
   try {
     const res = await runFilter('convert', [
-      filePath, '-resize', '256x256>', '-colorspace', 'HSL', '-channel', 'S', '-separate', '+channel',
-      '-format', '%[fx:maxima]', 'info:'
+      filePath, '-resize', '200x200>', '-colorspace', 'HSL', '-channel', 'S', '-separate', '+channel',
+      '-threshold', '10%', '-format', '%[fx:100*mean]', 'info:'
     ], null);
-    const maxSat = parseFloat(res.stdout.toString('utf8').trim());
-    if (Number.isFinite(maxSat)) return maxSat > 0.04;
+    const pct = parseFloat(res.stdout.toString('utf8').trim());
+    if (Number.isFinite(pct)) return Math.round(pct * 10) / 10;
   } catch (e) {}
-  return true;
+  return 12;
+}
+
+async function detectImageIsColor(filePath) {
+  const pct = await detectImageColorPct(filePath);
+  return pct > 0.5;
 }
 
 async function countSelectedPages(filePath, ext, pageMode, customPages) {
@@ -1870,7 +1934,7 @@ app.get('/api/public-config', (req, res) => {
     firebaseConfig: webConfig,
     googleClientId: process.env.GOOGLE_CLIENT_ID || '',
     firestoreEnabled: Boolean(db),
-    rates: { colorBdt: rateColorBdt, bwBdt: rateBwBdt }
+    rates: getCurrentRatesObj()
   });
 });
 
@@ -1959,20 +2023,26 @@ app.post('/api/admin/rates', requireGoogleUser, express.json(), async (req, res)
   if (!req.user.isAdmin) {
     return res.status(403).json({ error: 'Only Admin can change pricing rates' });
   }
-  const c = Number(req.body && req.body.colorBdt);
   const b = Number(req.body && req.body.bwBdt);
-  if (!Number.isFinite(c) || !Number.isFinite(b) || c < 0 || b < 0 || c > 500 || b > 500) {
+  const t1 = Number(req.body && req.body.t1Bdt !== undefined ? req.body.t1Bdt : rateColorT1Bdt);
+  const t2 = Number(req.body && req.body.t2Bdt !== undefined ? req.body.t2Bdt : rateColorT2Bdt);
+  const t3 = Number(req.body && req.body.t3Bdt !== undefined ? req.body.t3Bdt : (req.body && req.body.colorBdt !== undefined ? req.body.colorBdt : rateColorT3Bdt));
+  const t4 = Number(req.body && req.body.t4Bdt !== undefined ? req.body.t4Bdt : rateColorT4Bdt);
+  if ([b, t1, t2, t3, t4].some(v => !Number.isFinite(v) || v < 0 || v > 500)) {
     return res.status(400).json({ error: 'Invalid rates. Enter values between 0 and 500 BDT.' });
   }
-  rateColorBdt = Math.round(c * 100) / 100;
   rateBwBdt = Math.round(b * 100) / 100;
-  dbCache.rates = { colorBdt: rateColorBdt, bwBdt: rateBwBdt };
+  rateColorT1Bdt = Math.round(t1 * 100) / 100;
+  rateColorT2Bdt = Math.round(t2 * 100) / 100;
+  rateColorT3Bdt = Math.round(t3 * 100) / 100;
+  rateColorT4Bdt = Math.round(t4 * 100) / 100;
+  rateColorBdt = rateColorT3Bdt;
+  dbCache.rates = getCurrentRatesObj();
 
   if (db) {
     try {
       await db.collection('settings').doc('pricing').set({
-        colorBdt: rateColorBdt,
-        bwBdt: rateBwBdt,
+        ...getCurrentRatesObj(),
         updatedBy: req.user.email,
         updatedAt: new Date().toISOString()
       }, { merge: true });
@@ -1980,8 +2050,8 @@ app.post('/api/admin/rates', requireGoogleUser, express.json(), async (req, res)
       return res.status(500).json({ error: `Failed to save rates in Firestore: ${err.message}` });
     }
   }
-  console.log(`[Admin] Updated rates: Color=${rateColorBdt} BDT, B&W=${rateBwBdt} BDT by ${req.user.email}`);
-  res.json({ ok: true, rates: { colorBdt: rateColorBdt, bwBdt: rateBwBdt } });
+  console.log(`[Admin] Updated tiered rates: 0-5%=${rateColorT1Bdt}, 6-10%=${rateColorT2Bdt}, 10-15%=${rateColorT3Bdt}, >15%=${rateColorT4Bdt}, B&W=${rateBwBdt} by ${req.user.email}`);
+  res.json({ ok: true, rates: getCurrentRatesObj() });
 });
 
 app.post('/api/admin/reset-due', requireGoogleUser, express.json(), async (req, res) => {
@@ -2266,17 +2336,21 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
   }
   if (pageOrder === 'reverse') sheetGroupsAll.reverse();
 
-  let sheetIsColor = sheetGroupsAll.map(() => !isGray);
+  let sheetColorPcts = sheetGroupsAll.map(() => 0);
   if (!isGray) {
     if (ext === '.pdf') {
       const maxP = Math.max(...selectedPageList, 1);
-      const pageColorMap = await detectPdfPageColors(inputPath, maxP);
-      sheetIsColor = sheetGroupsAll.map(grp => grp.some(p => pageColorMap[p] !== false));
+      const pagePctMap = await detectPdfPageColorPcts(inputPath, maxP);
+      sheetColorPcts = sheetGroupsAll.map(grp => {
+        const sumPct = grp.reduce((acc, p) => acc + (pagePctMap[p] || 0), 0);
+        return Math.round((sumPct / Math.max(1, grp.length)) * 10) / 10;
+      });
     } else {
-      const imgColor = await detectImageIsColor(inputPath);
-      sheetIsColor = sheetGroupsAll.map(() => imgColor);
+      const imgPct = await detectImageColorPct(inputPath);
+      sheetColorPcts = sheetGroupsAll.map(() => imgPct);
     }
   }
+  const sheetIsColor = sheetColorPcts.map(pct => !isGray && pct > 0.08);
 
   const colorSheetsPerCopy = sheetIsColor.filter(Boolean).length;
   const bwSheetsPerCopy = sheetIsColor.length - colorSheetsPerCopy;
@@ -2290,9 +2364,10 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
         ? `Mixed (${colorSheets}C+${bwSheets}B)`
         : (colorSheets > 0 ? 'Color' : 'B&W'));
   const effectiveInk = isPhotoGlossyPassport ? 'COLOR' : ((colorSheets === 0) ? 'MONO' : ink);
+  const rawSheetCostPerCopy = sheetColorPcts.reduce((sum, pct) => sum + getTierCostByColorPct(pct, isGray), 0);
   const costBdt = isPhotoGlossyPassport
-    ? (photoCountPerSheet * copies * 6)
-    : computeDueBdt(colorSheets, bwSheets);
+    ? Math.round(photoCountPerSheet * copies * 6)
+    : Math.round(rawSheetCostPerCopy * copies);
   const devInfo = parseDeviceInfo(req);
 
   const baseCupsOpts = [
@@ -2812,7 +2887,7 @@ app.get('/api/status', requireGoogleUser, async (req, res) => {
     espPrinterStatus: espOnline ? espPrinterStatus : 'Offline',
     espWifiSsid: (isAdmin && espOnline) ? espWifiSsid : undefined,
     user: { ...req.user, authorized: req.user.isAdmin || Boolean((dbCache.users[req.user.uid] || {}).authorized) },
-    rates: { colorBdt: rateColorBdt, bwBdt: rateBwBdt },
+    rates: getCurrentRatesObj(),
     summary,
     jobs: recentJobs,
     allUsers: isAdmin ? allUsers : []

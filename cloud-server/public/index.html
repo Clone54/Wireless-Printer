@@ -578,8 +578,22 @@
       <div class="section-title">Admin View: Pricing Rates (BDT / Page)</div>
       <div class="row-3" style="align-items:end;">
         <div>
-          <label for="rateColorInput" style="margin-top:0;">Color Rate (BDT)</label>
-          <input id="rateColorInput" type="number" min="0" max="500" step="0.5" value="4" />
+          <label for="rateT1Input" style="margin-top:0;">0&ndash;5% Color (BDT)</label>
+          <input id="rateT1Input" type="number" min="0" max="500" step="0.5" value="2.5" />
+        </div>
+        <div>
+          <label for="rateT2Input" style="margin-top:0;">6&ndash;10% Color (BDT)</label>
+          <input id="rateT2Input" type="number" min="0" max="500" step="0.5" value="3" />
+        </div>
+        <div>
+          <label for="rateT3Input" style="margin-top:0;">10&ndash;15% Color (BDT)</label>
+          <input id="rateT3Input" type="number" min="0" max="500" step="0.5" value="4" />
+        </div>
+      </div>
+      <div class="row-3" style="align-items:end; margin-top:10px;">
+        <div>
+          <label for="rateT4Input" style="margin-top:0;">&gt;15% Color (BDT)</label>
+          <input id="rateT4Input" type="number" min="0" max="500" step="0.5" value="5" />
         </div>
         <div>
           <label for="rateBwInput" style="margin-top:0;">B&amp;W Rate (BDT)</label>
@@ -651,8 +665,13 @@
     let resizeTimer = null;
     let rateColorBdt = 4;
     let rateBwBdt = 3;
+    let rateT1Bdt = 2.5;
+    let rateT2Bdt = 3;
+    let rateT3Bdt = 4;
+    let rateT4Bdt = 5;
     let detectedColorSheets = null;
     let detectedBwSheets = null;
+    let detectedSheetPcts = null;
     const jobWaitHistory = {};
 
     setInterval(() => {
@@ -700,27 +719,37 @@
       if (!rates) return;
       if (typeof rates.colorBdt === 'number') rateColorBdt = rates.colorBdt;
       if (typeof rates.bwBdt === 'number') rateBwBdt = rates.bwBdt;
+      if (typeof rates.t1Bdt === 'number') rateT1Bdt = rates.t1Bdt;
+      if (typeof rates.t2Bdt === 'number') rateT2Bdt = rates.t2Bdt;
+      if (typeof rates.t3Bdt === 'number') rateT3Bdt = rates.t3Bdt;
+      if (typeof rates.t4Bdt === 'number') rateT4Bdt = rates.t4Bdt;
 
       const lrc = document.getElementById('loginRateColor');
       const lrb = document.getElementById('loginRateBw');
-      if (lrc) lrc.textContent = `${rateColorBdt} BDT / page`;
+      if (lrc) lrc.textContent = `${rateT1Bdt}–${rateT4Bdt} BDT / page`;
       if (lrb) lrb.textContent = `${rateBwBdt} BDT / page`;
 
       const lblC = document.getElementById('lblColorRate');
       const lblB = document.getElementById('lblBwRate');
       const lblN = document.getElementById('lblRateNote');
-      if (lblC) lblC.textContent = `Color Pages (${rateColorBdt} BDT)`;
+      if (lblC) lblC.textContent = `Color Pages (${rateT1Bdt}–${rateT4Bdt} BDT)`;
       if (lblB) lblB.textContent = `B&W Pages (${rateBwBdt} BDT)`;
-      if (lblN) lblN.textContent = `Color: ${rateColorBdt} BDT • B&W: ${rateBwBdt} BDT`;
+      if (lblN) lblN.textContent = `Color: ${rateT1Bdt}/${rateT2Bdt}/${rateT3Bdt}/${rateT4Bdt} BDT • B&W: ${rateBwBdt} BDT`;
 
       const optC = document.getElementById('optColorRate');
       const optB = document.getElementById('optBwRate');
-      if (optC) optC.textContent = `Color (${rateColorBdt} BDT/p)`;
+      if (optC) optC.textContent = `Smart Color (≤5%:${rateT1Bdt} • ≤10%:${rateT2Bdt} • ≤15%:${rateT3Bdt} • >15%:${rateT4Bdt} BDT)`;
       if (optB) optB.textContent = `Black&White (${rateBwBdt} BDT/p)`;
 
-      const inC = document.getElementById('rateColorInput');
+      const inT1 = document.getElementById('rateT1Input');
+      const inT2 = document.getElementById('rateT2Input');
+      const inT3 = document.getElementById('rateT3Input');
+      const inT4 = document.getElementById('rateT4Input');
       const inB = document.getElementById('rateBwInput');
-      if (inC && document.activeElement !== inC) inC.value = rateColorBdt;
+      if (inT1 && document.activeElement !== inT1) inT1.value = rateT1Bdt;
+      if (inT2 && document.activeElement !== inT2) inT2.value = rateT2Bdt;
+      if (inT3 && document.activeElement !== inT3) inT3.value = rateT3Bdt;
+      if (inT4 && document.activeElement !== inT4) inT4.value = rateT4Bdt;
       if (inB && document.activeElement !== inB) inB.value = rateBwBdt;
 
       updateEstimate();
@@ -729,11 +758,14 @@
     async function saveRates() {
       if (!currentUser || !isAdmin) return;
       const msg = document.getElementById('rateMsg');
-      const colorBdt = parseFloat(document.getElementById('rateColorInput').value);
+      const t1Bdt = parseFloat(document.getElementById('rateT1Input').value);
+      const t2Bdt = parseFloat(document.getElementById('rateT2Input').value);
+      const t3Bdt = parseFloat(document.getElementById('rateT3Input').value);
+      const t4Bdt = parseFloat(document.getElementById('rateT4Input').value);
       const bwBdt = parseFloat(document.getElementById('rateBwInput').value);
-      if (isNaN(colorBdt) || isNaN(bwBdt) || colorBdt < 0 || bwBdt < 0) {
+      if ([t1Bdt, t2Bdt, t3Bdt, t4Bdt, bwBdt].some(v => isNaN(v) || v < 0)) {
         msg.className = 'msg-err';
-        msg.textContent = 'Enter valid non-negative rates.';
+        msg.textContent = 'Enter valid non-negative rates for all tiers.';
         return;
       }
       msg.className = 'msg-info';
@@ -743,13 +775,14 @@
         const res = await fetch('/api/admin/rates', {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${idToken}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ colorBdt, bwBdt })
+          body: JSON.stringify({ t1Bdt, t2Bdt, t3Bdt, t4Bdt, bwBdt, colorBdt: t3Bdt })
         });
         const data = await res.json();
         if (res.ok) {
           applyRates(data.rates);
+          if (totalLoadedPages > 0) renderPreview();
           msg.className = 'msg-ok';
-          msg.textContent = `Saved: Color ${data.rates.colorBdt} BDT/p, B&W ${data.rates.bwBdt} BDT/p`;
+          msg.textContent = `Saved: 0-5%=${data.rates.t1Bdt}, 6-10%=${data.rates.t2Bdt}, 10-15%=${data.rates.t3Bdt}, >15%=${data.rates.t4Bdt}, B&W=${data.rates.bwBdt} BDT`;
           refreshStatus();
         } else {
           msg.className = 'msg-err';
@@ -1033,37 +1066,59 @@
       return [1, 1];
     }
 
-    function canvasHasColor(canvas) {
+    function getTierCostByPct(pct, isBwMode) {
+      if (isBwMode) return rateBwBdt;
+      const p = Number(pct) || 0;
+      if (p <= 0.08) return rateBwBdt;
+      if (p <= 5) return rateT1Bdt;
+      if (p <= 10) return rateT2Bdt;
+      if (p <= 15) return rateT3Bdt;
+      return rateT4Bdt;
+    }
+
+    function canvasColorPct(canvas) {
       try {
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
         const { width, height } = canvas;
         const data = ctx.getImageData(0, 0, width, height).data;
-        const step = 16; // sample every 4th pixel (4 channels * 4)
+        const step = 16;
+        let total = 0;
+        let colored = 0;
         for (let i = 0; i < data.length; i += step) {
           const a = data[i + 3];
           if (a < 20) continue;
+          total++;
           const r = data[i], g = data[i + 1], b = data[i + 2];
-          if (Math.abs(r - g) > 14 || Math.abs(g - b) > 14 || Math.abs(r - b) > 14) {
-            return true;
+          if (Math.abs(r - g) > 16 || Math.abs(g - b) > 16 || Math.abs(r - b) > 16) {
+            colored++;
           }
         }
-        return false;
+        if (total === 0) return 0;
+        return Math.round((colored / total) * 1000) / 10;
       } catch (e) {
-        return true;
+        return 8;
       }
     }
 
-    function imgHasColor(img) {
+    function imgColorPct(img) {
       try {
         const c = document.createElement('canvas');
         c.width = Math.min(200, img.naturalWidth || 200);
         c.height = Math.min(200, img.naturalHeight || 200);
         const ctx = c.getContext('2d');
         ctx.drawImage(img, 0, 0, c.width, c.height);
-        return canvasHasColor(c);
+        return canvasColorPct(c);
       } catch (e) {
-        return true;
+        return 12;
       }
+    }
+
+    function canvasHasColor(canvas) {
+      return canvasColorPct(canvas) > 0.08;
+    }
+
+    function imgHasColor(img) {
+      return imgColorPct(img) > 0.08;
     }
 
     function updateEstimate(selectedCount = null) {
@@ -1100,14 +1155,17 @@
         return;
       }
       const isColor = document.getElementById('color').value !== 'Gray';
-      if (isColor && detectedColorSheets !== null && detectedBwSheets !== null && (detectedColorSheets + detectedBwSheets) === sheetsPerCopy) {
-        const cSheets = detectedColorSheets * copies;
-        const bSheets = detectedBwSheets * copies;
-        const cost = Math.round(((cSheets * rateColorBdt) + (bSheets * rateBwBdt)) * 100) / 100;
-        document.getElementById('estText').textContent = `${cSheets} Color + ${bSheets} B&W → ${sheets} sheet(s)`;
+      if (isColor && Array.isArray(detectedSheetPcts) && detectedSheetPcts.length === sheetsPerCopy) {
+        const cSheets = (detectedColorSheets || 0) * copies;
+        const bSheets = (detectedBwSheets || 0) * copies;
+        const rawOneCopy = detectedSheetPcts.reduce((acc, pct) => acc + getTierCostByPct(pct, false), 0);
+        const cost = Math.round(rawOneCopy * copies);
+        const rawTotal = Math.round(rawOneCopy * copies * 10) / 10;
+        const roundNote = rawTotal !== cost ? ` (rounded from ${rawTotal})` : '';
+        document.getElementById('estText').textContent = `${cSheets} Color + ${bSheets} B&W → ${sheets} sheet(s)${roundNote}`;
         document.getElementById('estCost').textContent = `${cost} BDT`;
       } else {
-        const cost = Math.round(sheets * (isColor ? rateColorBdt : rateBwBdt) * 100) / 100;
+        const cost = Math.round(sheets * (isColor ? 3 : rateBwBdt));
         document.getElementById('estText').textContent = `${count} page(s) → ${sheets} physical sheet(s)`;
         document.getElementById('estCost').textContent = `${cost} BDT`;
       }
@@ -1126,6 +1184,7 @@
       totalLoadedPages = 0;
       detectedColorSheets = null;
       detectedBwSheets = null;
+      detectedSheetPcts = null;
 
       if (!file) {
         meta.textContent = 'Supports PDF, Word, PPT, Excel, PNG, JPG (max 25 MB)';
@@ -1550,6 +1609,7 @@
       const maxSheetsToRender = Math.min(totalSheets, 12);
       let cCount = 0;
       let bCount = 0;
+      const sheetPctsList = [];
 
       for (let s = 0; s < maxSheetsToRender; s++) {
         if (myToken !== renderToken) return;
@@ -1562,7 +1622,7 @@
         sheet.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
 
         const slice = orderedPages.slice(s * nUp, (s + 1) * nUp);
-        let sheetColor = false;
+        let cellPctSum = 0;
         for (const pageNum of slice) {
           const cell = document.createElement('div');
           cell.className = 'sheet-cell';
@@ -1579,17 +1639,21 @@
             canvas.width = scaledVp.width;
             canvas.height = scaledVp.height;
             await page.render({ canvasContext: canvas.getContext('2d'), viewport: scaledVp }).promise;
-            if (!isBw && canvasHasColor(canvas)) sheetColor = true;
+            if (!isBw) cellPctSum += canvasColorPct(canvas);
             cell.appendChild(canvas);
           } else if (currentImgUrl) {
             const img = document.createElement('img');
             img.src = currentImgUrl;
             await new Promise(r => { img.onload = r; img.onerror = r; });
-            if (!isBw && imgHasColor(img)) sheetColor = true;
+            if (!isBw) cellPctSum += imgColorPct(img);
             cell.appendChild(img);
           }
           sheet.appendChild(cell);
         }
+
+        const sheetPct = isBw ? 0 : (Math.round((cellPctSum / Math.max(1, slice.length)) * 10) / 10);
+        const sheetColor = !isBw && sheetPct > 0.08;
+        sheetPctsList.push(sheetPct);
 
         if (!isBw) {
           if (sheetColor) cCount++; else bCount++;
@@ -1597,9 +1661,14 @@
           bCount++;
         }
 
+        const sheetPrice = getTierCostByPct(sheetPct, isBw);
+        const colorTag = (!isBw && sheetColor)
+          ? `Color (${sheetPct}% • ${sheetPrice} BDT)`
+          : `B&W (${sheetPrice} BDT)`;
+
         const lbl = document.createElement('div');
         lbl.className = 'sheet-label';
-        lbl.textContent = `Sheet ${s + 1} (Pages: ${slice.join(', ')}) • ${(!isBw && sheetColor) ? 'Color' : 'B&W'}`;
+        lbl.textContent = `Sheet ${s + 1} (Pages: ${slice.join(', ')}) • ${colorTag}`;
 
         box.appendChild(sheet);
         box.appendChild(lbl);
@@ -1608,9 +1677,11 @@
       if (totalSheets <= maxSheetsToRender) {
         detectedColorSheets = cCount;
         detectedBwSheets = bCount;
+        detectedSheetPcts = sheetPctsList;
       } else {
         detectedColorSheets = null;
         detectedBwSheets = null;
+        detectedSheetPcts = null;
       }
       updateEstimate(selectedPages.length);
 
