@@ -1193,6 +1193,335 @@ async function queueKeepaliveJob() {
   return job;
 }
 
+
+const RUET_DEPARTMENTS = [
+  { code: 'EEE', slug: 'eee', name: 'Electrical & Electronic Engineering' },
+  { code: 'CSE', slug: 'cse', name: 'Computer Science & Engineering' },
+  { code: 'ECE', slug: 'ece', name: 'Electrical & Computer Engineering' },
+  { code: 'ETE', slug: 'ete', name: 'Electronics & Telecommunication Engineering' },
+  { code: 'CE', slug: 'ce', name: 'Civil Engineering' },
+  { code: 'ME', slug: 'me', name: 'Mechanical Engineering' },
+  { code: 'IPE', slug: 'ipe', name: 'Industrial & Production Engineering' },
+  { code: 'MSE', slug: 'mse', name: 'Materials Science & Engineering' },
+  { code: 'MTE', slug: 'mte', name: 'Mechatronics Engineering' },
+  { code: 'CME', slug: 'cme', name: 'Ceramic & Metallurgical Engineering' },
+  { code: 'ChE', slug: 'che', name: 'Chemical Engineering' },
+  { code: 'BECM', slug: 'becm', name: 'Building Engineering & Construction Management' },
+  { code: 'URP', slug: 'urp', name: 'Urban & Regional Planning' },
+  { code: 'Arch', slug: 'arch', name: 'Architecture' },
+  { code: 'Math', slug: 'math', name: 'Mathematics' },
+  { code: 'Phy', slug: 'phy', name: 'Physics' },
+  { code: 'Chem', slug: 'chem', name: 'Chemistry' },
+  { code: 'Hum', slug: 'hum', name: 'Humanities' }
+];
+
+const RUET_FALLBACK_TEACHERS = {
+  EEE: [
+    { name: 'Prof. Dr. S M Abdur Razzak', designation: 'Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Dr. Md. Zahurul Islam Sarkar', designation: 'Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Dr. Md. Faruk Hossain', designation: 'Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Ajay Krishno Sarkar', designation: 'Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Dr. Md. Shamim Anower', designation: 'Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Dr. Md. Selim Hossain', designation: 'Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Dr. Md. Masud Rana', designation: 'Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Dr. Tanvir Ahmed', designation: 'Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Dr. Md. Sohel Rana', designation: 'Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Dr. Abdul Khaleque', designation: 'Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Dr. Md. Samiul Habib', designation: 'Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Dr. Abu Sadat Md. Sayem', designation: 'Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Dr. G.K.M. Hasanuzzaman', designation: 'Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Prof. Dr. Sumaiya Kabir', designation: 'Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Dr. Mohammod Abdul Motin', designation: 'Associate Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Md. Ruhul Amin Ratul', designation: 'Assistant Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Kusum Tara', designation: 'Assistant Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Reefat Inum', designation: 'Assistant Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Kamrun Nahar Shushama', designation: 'Assistant Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Md. Abdul Malek', designation: 'Assistant Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Alok Kumar Paul', designation: 'Assistant Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Md. Ahasan Habib', designation: 'Assistant Professor', deptCode: 'EEE', onLeave: false },
+    { name: 'Sakib Hossen', designation: 'Lecturer', deptCode: 'EEE', onLeave: false },
+    { name: 'Md. Ariful Islam', designation: 'Lecturer', deptCode: 'EEE', onLeave: false },
+    { name: 'Md. Roisul Ajom Ruku', designation: 'Lecturer', deptCode: 'EEE', onLeave: false },
+    { name: 'Md. Rakibul Islam', designation: 'Lecturer', deptCode: 'EEE', onLeave: false },
+    { name: 'Md. Khayrul Islam', designation: 'Lecturer', deptCode: 'EEE', onLeave: false },
+    { name: 'Zahid Hossain', designation: 'Lecturer', deptCode: 'EEE', onLeave: false },
+    { name: 'Mst. Nisat Tasnim Sadhona', designation: 'Lecturer', deptCode: 'EEE', onLeave: false }
+  ],
+  CSE: [
+    { name: 'Dr. Mir Md. Jahangir Kabir', designation: 'Professor', deptCode: 'CSE', onLeave: false },
+    { name: 'Dr. Md. Rabiul Islam', designation: 'Professor', deptCode: 'CSE', onLeave: false },
+    { name: 'Dr. Md. Nazrul Islam Mondal', designation: 'Professor', deptCode: 'CSE', onLeave: false },
+    { name: 'Prof. Dr. Boshir Ahmed', designation: 'Professor', deptCode: 'CSE', onLeave: false },
+    { name: 'Prof. Dr. Md. Al Mamun', designation: 'Professor', deptCode: 'CSE', onLeave: false },
+    { name: 'Dr. Md. Al Mehedi Hasan', designation: 'Professor', deptCode: 'CSE', onLeave: false },
+    { name: 'Dr. Julia Rahman', designation: 'Associate Professor', deptCode: 'CSE', onLeave: false },
+    { name: 'Sadia Zaman Mishu', designation: 'Assistant Professor', deptCode: 'CSE', onLeave: false },
+    { name: 'Barshon Sen', designation: 'Assistant Professor', deptCode: 'CSE', onLeave: false },
+    { name: 'A. F. M. Minhazur Rahman', designation: 'Assistant Professor', deptCode: 'CSE', onLeave: false },
+    { name: 'Khaled Zinnurine', designation: 'Lecturer', deptCode: 'CSE', onLeave: false },
+    { name: 'Md. Fahim Faisal', designation: 'Lecturer', deptCode: 'CSE', onLeave: false },
+    { name: 'Saniul Islam Anik', designation: 'Lecturer', deptCode: 'CSE', onLeave: false },
+    { name: 'Mohammad Sakif Alam', designation: 'Lecturer', deptCode: 'CSE', onLeave: false },
+    { name: 'Md. Touhidul Islam', designation: 'Lecturer', deptCode: 'CSE', onLeave: false }
+  ]
+};
+
+let ruetTeacherCache = { byDept: {}, all: [], fetchedAt: 0 };
+
+function fetchHtmlText(url, redirects = 0) {
+  return new Promise((resolve, reject) => {
+    if (redirects > 4) return reject(new Error('Too many redirects'));
+    const req = https.get(url, {
+      timeout: 12000,
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) RUETCoverFetcher/1.0' }
+    }, (res) => {
+      if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
+        res.resume();
+        const nextUrl = new URL(res.headers.location, url).toString();
+        return fetchHtmlText(nextUrl, redirects + 1).then(resolve).catch(reject);
+      }
+      if (res.statusCode !== 200) {
+        res.resume();
+        return reject(new Error(`HTTP ${res.statusCode}`));
+      }
+      let html = '';
+      res.on('data', d => { html += d.toString('utf8'); });
+      res.on('end', () => resolve(html));
+    });
+    req.on('error', reject);
+    req.on('timeout', () => { req.destroy(); reject(new Error('Timeout')); });
+  });
+}
+
+function parseRuetTeachersHtml(html) {
+  const activePart = String(html || '').split(/Retired\s+Faculty/i)[0];
+  const plain = activePart
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, '\n')
+    .replace(/&amp;/g, '&')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&#39;/g, "'");
+  const lines = plain.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const byDept = {};
+  const all = [];
+  const seen = new Set();
+  const desigRe = /^(Professor|Associate Professor|Assistant Professor|Lecturer)\s+Dept\.\s+of\s+([A-Za-z]+)/i;
+
+  for (let i = 1; i < lines.length; i++) {
+    const m = lines[i].match(desigRe);
+    if (!m) continue;
+    const designation = m[1];
+    const rawCode = m[2];
+    const deptObj = RUET_DEPARTMENTS.find(d => d.code.toLowerCase() === rawCode.toLowerCase());
+    const deptCode = deptObj ? deptObj.code : rawCode.toUpperCase();
+    let name = lines[i - 1];
+    let onLeave = false;
+    if (/^on\s+leave$/i.test(name) && i >= 2) {
+      onLeave = true;
+      name = lines[i - 2];
+    } else if (i >= 2 && /^on\s+leave$/i.test(lines[i - 2])) {
+      onLeave = true;
+    }
+    if (!name || name.length < 3 || /^(Professor|Associate|Assistant|Lecturer|Retired|Vice-Chancellor)/i.test(name)) continue;
+    const key = `${deptCode}:${name.toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const entry = { name, designation, deptCode, onLeave };
+    if (!byDept[deptCode]) byDept[deptCode] = [];
+    byDept[deptCode].push(entry);
+    all.push(entry);
+  }
+  return { byDept, all };
+}
+
+async function getRuetTeachersForDept(deptParam, forceRefresh = false) {
+  const deptObj = RUET_DEPARTMENTS.find(d =>
+    d.slug === String(deptParam || '').toLowerCase() || d.code.toLowerCase() === String(deptParam || '').toLowerCase()
+  ) || RUET_DEPARTMENTS[0];
+  const ttlMs = 24 * 60 * 60 * 1000;
+  const now = Date.now();
+  if (!forceRefresh && ruetTeacherCache.fetchedAt && (now - ruetTeacherCache.fetchedAt) < ttlMs) {
+    const cached = ruetTeacherCache.byDept[deptObj.code];
+    if (cached && cached.length) return { dept: deptObj, teachers: cached, source: 'cache' };
+  }
+  const urls = [
+    `https://www.${deptObj.slug}.ruet.ac.bd/teacher`,
+    'https://www.eee.ruet.ac.bd/teacher'
+  ];
+  for (const u of urls) {
+    try {
+      const html = await fetchHtmlText(u);
+      const parsed = parseRuetTeachersHtml(html);
+      if (parsed.all.length > 10) {
+        for (const [k, list] of Object.entries(RUET_FALLBACK_TEACHERS)) {
+          if (!parsed.byDept[k]) parsed.byDept[k] = [];
+          const existing = new Set(parsed.byDept[k].map(t => t.name.toLowerCase()));
+          for (const ft of list) {
+            if (!existing.has(ft.name.toLowerCase())) parsed.byDept[k].push(ft);
+          }
+        }
+        ruetTeacherCache = { byDept: parsed.byDept, all: parsed.all, fetchedAt: now };
+        const list = ruetTeacherCache.byDept[deptObj.code] || [];
+        if (list.length) return { dept: deptObj, teachers: list, source: 'live' };
+      }
+    } catch (_) {}
+  }
+  const fallback = (ruetTeacherCache.byDept[deptObj.code] && ruetTeacherCache.byDept[deptObj.code].length)
+    ? ruetTeacherCache.byDept[deptObj.code]
+    : (RUET_FALLBACK_TEACHERS[deptObj.code] || []);
+  return { dept: deptObj, teachers: fallback, source: 'fallback' };
+}
+
+function xmlEsc(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function wrapTextLines(text, maxChars) {
+  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return [''];
+  const lines = [];
+  let cur = words[0];
+  for (let i = 1; i < words.length; i++) {
+    const w = words[i];
+    if ((cur.length + 1 + w.length) <= maxChars) {
+      cur += ' ' + w;
+    } else {
+      lines.push(cur);
+      cur = w;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines.slice(0, 4);
+}
+
+function formatCoverDate(rawDate) {
+  if (!rawDate) return '';
+  const m = String(rawDate).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return String(rawDate);
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const d = parseInt(m[3], 10);
+  const mo = months[Math.max(0, Math.min(11, parseInt(m[2], 10) - 1))];
+  return `${d} ${mo} ${m[1]}`;
+}
+
+async function generateRuetCoverPdf(meta, outPdfPath) {
+  const assetsDir = path.join(__dirname, 'assets');
+  const mottoB64 = fs.existsSync(path.join(assetsDir, 'ruet_motto.png'))
+    ? fs.readFileSync(path.join(assetsDir, 'ruet_motto.png')).toString('base64')
+    : '';
+  const crestB64 = fs.existsSync(path.join(assetsDir, 'ruet_crest.png'))
+    ? fs.readFileSync(path.join(assetsDir, 'ruet_crest.png')).toString('base64')
+    : '';
+
+  const isLab = String(meta.coverType || 'lab').toLowerCase() !== 'assignment';
+  const deptObj = RUET_DEPARTMENTS.find(d =>
+    d.code.toLowerCase() === String(meta.deptCode || 'EEE').toLowerCase() ||
+    d.slug === String(meta.deptCode || 'eee').toLowerCase()
+  ) || RUET_DEPARTMENTS[0];
+  const deptName = meta.deptName || deptObj.name;
+  const teacherDeptObj = RUET_DEPARTMENTS.find(d =>
+    d.code.toLowerCase() === String(meta.teacherDept || deptObj.code).toLowerCase()
+  ) || deptObj;
+  const teacherDeptLines = wrapTextLines(`Dept. of ${teacherDeptObj.name}, RUET`, 34);
+
+  const noLabel = isLab ? 'Experiment No.' : 'Assignment No.';
+  const titleLabel = isLab ? 'Experiment Title' : 'Assignment Title';
+  const titleLines = wrapTextLines(meta.expTitle || '', 44);
+  const titleTspans = titleLines.map((ln, idx) =>
+    `<text x="221.04" y="${(458.5 + idx * 21.5).toFixed(1)}" font-family="Liberation Serif, Times New Roman, serif" font-size="16" fill="#000000">${xmlEsc(ln)}</text>`
+  ).join('\n  ');
+
+  const subByLines = [
+    meta.studentName || '',
+    meta.studentRoll ? `Roll: ${meta.studentRoll}` : '',
+    meta.studentSection ? `Section: ${meta.studentSection}` : '',
+    meta.studentGroup ? `Group: ${meta.studentGroup}` : '',
+    meta.studentSeries ? `Series: ${meta.studentSeries}` : ''
+  ].filter(Boolean);
+  const subBySvg = subByLines.map((ln, idx) =>
+    `<text x="85.04" y="${(577 + idx * 21.5).toFixed(1)}" font-family="Liberation Serif, Times New Roman, serif" font-size="16" fill="#000000">${xmlEsc(ln)}</text>`
+  ).join('\n  ');
+
+  const subToLines = [
+    meta.teacherName || '',
+    meta.teacherDesignation || '',
+    ...teacherDeptLines
+  ].filter(Boolean);
+  const subToSvg = subToLines.map((ln, idx) =>
+    `<text x="320.16" y="${(577 + idx * 21.5).toFixed(1)}" font-family="Liberation Serif, Times New Roman, serif" font-size="16" fill="#000000">${xmlEsc(ln)}</text>`
+  ).join('\n  ');
+
+  const expDateStr = formatCoverDate(meta.expDate);
+  const subDateStr = formatCoverDate(meta.subDate);
+  let dateSvg = '';
+  if (isLab && expDateStr) {
+    dateSvg += `<text x="85.04" y="741" font-family="Liberation Serif, Times New Roman, serif" font-size="16" fill="#000000"><tspan font-weight="bold">Date of Experiment :</tspan> ${xmlEsc(expDateStr)}</text>\n  `;
+    dateSvg += `<text x="85.04" y="764.5" font-family="Liberation Serif, Times New Roman, serif" font-size="16" fill="#000000"><tspan font-weight="bold">Date of Submission :</tspan> ${xmlEsc(subDateStr)}</text>`;
+  } else {
+    dateSvg += `<text x="85.04" y="758" font-family="Liberation Serif, Times New Roman, serif" font-size="16" fill="#000000"><tspan font-weight="bold">Date of Submission :</tspan> ${xmlEsc(subDateStr)}</text>`;
+  }
+
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="595.28pt" height="841.89pt" viewBox="0 0 595.28 841.89">
+  <rect width="595.28" height="841.89" fill="#ffffff"/>
+  ${mottoB64 ? `<image x="236.64" y="72" width="122" height="11.3" href="data:image/png;base64,${mottoB64}"/>` : `<text x="297.64" y="84" font-family="Liberation Serif, serif" font-size="11" font-style="italic" text-anchor="middle">Heaven's Light is Our Guide</text>`}
+  <text x="304" y="133" font-family="Liberation Serif, Times New Roman, serif" font-size="18.2" fill="#000000" text-anchor="middle">Rajshahi University of Engineering &amp; Technology</text>
+  ${crestB64 ? `<image x="252.64" y="160" width="90" height="104" href="data:image/png;base64,${crestB64}"/>` : ''}
+  <text x="304" y="306" font-family="Liberation Serif, Times New Roman, serif" font-size="16" fill="#000000" text-anchor="middle">Department of ${xmlEsc(deptName)}</text>
+  <text x="304" y="360" font-family="Liberation Serif, Times New Roman, serif" font-size="16" fill="#000000" text-anchor="middle">Course No.: ${xmlEsc(meta.courseNo || '')}</text>
+  <text x="304" y="381.4" font-family="Liberation Serif, Times New Roman, serif" font-size="16" fill="#000000" text-anchor="middle">Course Title: ${xmlEsc(meta.courseTitle || '')}</text>
+
+  <text x="85.04" y="435" font-family="Liberation Serif, Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">${xmlEsc(noLabel)}</text>
+  <text x="210.38" y="435" font-family="Liberation Serif, Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">:</text>
+  <text x="221.04" y="435" font-family="Liberation Serif, Times New Roman, serif" font-size="16" fill="#000000">${xmlEsc(meta.expNo || '')}</text>
+
+  <text x="85.04" y="458.5" font-family="Liberation Serif, Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">${xmlEsc(titleLabel)}</text>
+  <text x="210.38" y="458.5" font-family="Liberation Serif, Times New Roman, serif" font-size="16" font-weight="bold" fill="#000000">:</text>
+  ${titleTspans}
+
+  <text x="85.04" y="555" font-family="Liberation Serif, Times New Roman, serif" font-size="16" font-weight="bold" text-decoration="underline" fill="#000000">Submitted by:</text>
+  ${subBySvg}
+
+  <text x="320.16" y="555" font-family="Liberation Serif, Times New Roman, serif" font-size="16" font-weight="bold" text-decoration="underline" fill="#000000">Submitted to:</text>
+  ${subToSvg}
+
+  ${dateSvg}
+</svg>`;
+
+  const baseName = path.basename(outPdfPath, '.pdf');
+  const outDir = path.dirname(outPdfPath);
+  const svgPath = path.join(outDir, `${baseName}.svg`);
+  fs.writeFileSync(svgPath, svg, 'utf8');
+  await runFilter('libreoffice', [
+    '--headless', '--norestore', '--nofirststartwizard',
+    '-env:UserInstallation=file:///tmp/lo_profile',
+    '--convert-to', 'pdf',
+    '--outdir', outDir,
+    svgPath
+  ], null);
+  fs.unlink(svgPath, () => {});
+  return fs.existsSync(outPdfPath) ? outPdfPath : null;
+}
+
+async function prependCoverToDocument(coverPdfPath, docPath, ext, outMergedPdf) {
+  let docPdf = docPath;
+  let cleanupDocPdf = false;
+  if (ext !== '.pdf') {
+    docPdf = `${docPath}_img.pdf`;
+    const r = await runFilter('convert', [docPath, '-auto-orient', docPdf], null);
+    if (r.code !== 0 || !fs.existsSync(docPdf)) return null;
+    cleanupDocPdf = true;
+  }
+  const r2 = await runFilter('pdfunite', [coverPdfPath, docPdf, outMergedPdf], null);
+  if (cleanupDocPdf && fs.existsSync(docPdf)) fs.unlink(docPdf, () => {});
+  return r2.code === 0 && fs.existsSync(outMergedPdf) ? outMergedPdf : null;
+}
+
 async function composePresetPdf({ inputPath, ext, backPath, preset, passportCopies = 5, paper, orientation, outPdfPath }) {
   // 300 DPI page dimensions
   const dims300 = {
@@ -1691,6 +2020,38 @@ app.post('/api/admin/reset-due', requireGoogleUser, express.json(), async (req, 
   res.json({ ok: true });
 });
 
+app.get('/api/ruet/departments', (req, res) => {
+  res.json({ departments: RUET_DEPARTMENTS });
+});
+
+app.get('/api/ruet/teachers', async (req, res) => {
+  const dept = String(req.query.dept || 'eee').trim();
+  const refresh = req.query.refresh === '1' || req.query.refresh === 'true';
+  try {
+    const data = await getRuetTeachersForDept(dept, refresh);
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({ error: err.message || 'Failed to load teachers' });
+  }
+});
+
+app.post('/api/ruet/cover-pdf', requireGoogleUser, express.json(), async (req, res) => {
+  const outPdf = path.join(JOBS_DIR, `ruet_cover_${crypto.randomBytes(6).toString('hex')}.pdf`);
+  try {
+    const ok = await generateRuetCoverPdf(req.body || {}, outPdf);
+    if (!ok || !fs.existsSync(outPdf)) {
+      return res.status(500).json({ error: 'Could not generate RUET cover page PDF' });
+    }
+    const buf = fs.readFileSync(outPdf);
+    fs.unlink(outPdf, () => {});
+    res.setHeader('Content-Type', 'application/pdf');
+    return res.send(buf);
+  } catch (err) {
+    if (fs.existsSync(outPdf)) fs.unlink(outPdf, () => {});
+    return res.status(500).json({ error: err.message || 'Cover generation error' });
+  }
+});
+
 app.post('/api/fetch-url', requireGoogleUser, express.json(), async (req, res) => {
   const rawUrl = String((req.body && req.body.url) || '').trim();
   if (!rawUrl) return res.status(400).json({ error: 'URL is required' });
@@ -1842,6 +2203,28 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
     if (cropped) {
       extraCleanup.push(inputPath);
       inputPath = cropped;
+    }
+  }
+
+  if (req.body.coverMeta) {
+    try {
+      const cMeta = JSON.parse(req.body.coverMeta);
+      if (cMeta && cMeta.enabled) {
+        const coverPdf = path.join(JOBS_DIR, `${jobId}_cover.pdf`);
+        const mergedPdf = path.join(JOBS_DIR, `${jobId}_with_cover.pdf`);
+        extraCleanup.push(coverPdf, mergedPdf);
+        const genOk = await generateRuetCoverPdf(cMeta, coverPdf);
+        if (genOk) {
+          const mergedOk = await prependCoverToDocument(coverPdf, inputPath, ext, mergedPdf);
+          if (mergedOk) {
+            extraCleanup.push(inputPath);
+            inputPath = mergedOk;
+            ext = '.pdf';
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('[CoverPage] Failed to attach cover:', e.message);
     }
   }
 

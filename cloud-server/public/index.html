@@ -320,6 +320,130 @@
           <input id="file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.ods,.odp,.txt,.rtf,.png,.jpg,.jpeg,application/pdf,image/*" onchange="handleFileSelect()" />
         </div>
 
+        <div style="display:flex; gap:8px; margin-top:10px; align-items:center;">
+          <input id="urlInput" type="url" placeholder="Or paste Google Drive / Docs / PDF / Webpage URL..." style="margin:0; flex:1; font-size:12px; padding:8px 10px;" />
+          <button type="button" class="btn-secondary" style="width:auto; padding:8px 14px; font-size:12px; white-space:nowrap;" onclick="fetchUrlForPreview()">Fetch Link</button>
+        </div>
+
+        <details class="more-settings" id="ruetCoverDetails" style="margin-top:10px;">
+          <summary>
+            <span>&#127891; RUET Lab / Assignment Cover Page</span>
+            <span style="font-size:11px;color:#94a3b8;" id="ruetCoverBadge">Off</span>
+          </summary>
+          <label style="display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer; font-weight:600; color:#e2e8f0;">
+            <input type="checkbox" id="ruetCoverEnabled" style="width:auto; margin:0;" onchange="toggleRuetCover()" />
+            Attach RUET Cover Page as Page 1 (or generate standalone)
+          </label>
+
+          <div id="ruetCoverForm" class="hidden" style="margin-top:10px;">
+            <div style="display:flex; gap:6px; margin-bottom:10px;">
+              <button type="button" class="btn-secondary" id="rcTab0" style="flex:1; padding:6px 8px; font-size:11px; border-color:#3b82f6; color:#fff;" onclick="setRuetStep(0)">1. Student</button>
+              <button type="button" class="btn-secondary" id="rcTab1" style="flex:1; padding:6px 8px; font-size:11px;" onclick="setRuetStep(1)">2. Course &amp; Info</button>
+              <button type="button" class="btn-secondary" id="rcTab2" style="flex:1; padding:6px 8px; font-size:11px;" onclick="setRuetStep(2)">3. Teacher &amp; Dates</button>
+            </div>
+
+            <div id="rcStep0">
+              <div class="row-2">
+                <div>
+                  <label for="rcStudentRoll">Student ID / Roll</label>
+                  <input id="rcStudentRoll" type="text" placeholder="2301133" oninput="saveRuetProfile()" />
+                </div>
+                <div>
+                  <label for="rcStudentName">Full Name</label>
+                  <input id="rcStudentName" type="text" placeholder="Firoz Ahmed" oninput="saveRuetProfile()" />
+                </div>
+              </div>
+              <div class="row-3">
+                <div>
+                  <label for="rcDept">Department</label>
+                  <select id="rcDept" onchange="onRuetStudentDeptChange()"></select>
+                </div>
+                <div>
+                  <label for="rcStudentSection">Section (opt)</label>
+                  <input id="rcStudentSection" type="text" placeholder="C" oninput="saveRuetProfile()" />
+                </div>
+                <div>
+                  <label for="rcStudentGroup">Group (opt)</label>
+                  <input id="rcStudentGroup" type="text" placeholder="C1" oninput="saveRuetProfile()" />
+                </div>
+              </div>
+              <button type="button" class="btn-secondary" style="margin-top:10px; padding:7px 12px; font-size:12px;" onclick="setRuetStep(1)">Next: Course &amp; Info &rarr;</button>
+            </div>
+
+            <div id="rcStep1" class="hidden">
+              <div class="row-2">
+                <div>
+                  <label for="rcCoverType">Cover Type</label>
+                  <select id="rcCoverType" onchange="onRuetCoverTypeChange()">
+                    <option value="lab">Lab Report (Experiment)</option>
+                    <option value="assignment">Assignment</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="rcExpNo" id="lblRcExpNo">Experiment No.</label>
+                  <input id="rcExpNo" type="text" placeholder="01" />
+                </div>
+              </div>
+              <div class="row-2">
+                <div>
+                  <label for="rcCourseNo">Course No.</label>
+                  <input id="rcCourseNo" type="text" placeholder="EEE 2208" />
+                </div>
+                <div>
+                  <label for="rcCourseTitle">Course Title</label>
+                  <input id="rcCourseTitle" type="text" placeholder="Electrical Machine I Sessional" />
+                </div>
+              </div>
+              <label for="rcExpTitle" id="lblRcExpTitle">Experiment Title</label>
+              <input id="rcExpTitle" type="text" placeholder="Observation of Construction and operation of..." />
+              <div style="display:flex; gap:8px; margin-top:10px;">
+                <button type="button" class="btn-secondary" style="flex:1; padding:7px 10px; font-size:12px;" onclick="setRuetStep(0)">&larr; Back</button>
+                <button type="button" class="btn-secondary" style="flex:1; padding:7px 10px; font-size:12px;" onclick="setRuetStep(2)">Next: Teacher &amp; Dates &rarr;</button>
+              </div>
+            </div>
+
+            <div id="rcStep2" class="hidden">
+              <div class="row-2">
+                <div>
+                  <label for="rcTeacherDept">Teacher Department</label>
+                  <select id="rcTeacherDept" onchange="loadRuetTeachers(this.value, false)"></select>
+                </div>
+                <div>
+                  <label for="rcTeacherSelect" style="display:flex; justify-content:space-between;">
+                    <span>Select Teacher (Live RUET)</span>
+                    <a href="javascript:void(0)" onclick="loadRuetTeachers(document.getElementById('rcTeacherDept').value, true)" style="color:#60a5fa; text-decoration:none;">&#8635; Sync</a>
+                  </label>
+                  <select id="rcTeacherSelect" onchange="onRuetTeacherPick()"></select>
+                </div>
+              </div>
+              <div class="row-2">
+                <div>
+                  <label for="rcTeacherName">Teacher Name</label>
+                  <input id="rcTeacherName" type="text" placeholder="Md. Ruhul Amin Ratul" />
+                </div>
+                <div>
+                  <label for="rcTeacherDesig">Designation</label>
+                  <input id="rcTeacherDesig" type="text" placeholder="Assistant Professor" />
+                </div>
+              </div>
+              <div class="row-2">
+                <div id="rcExpDateWrap">
+                  <label for="rcExpDate">Date of Experiment</label>
+                  <input id="rcExpDate" type="date" />
+                </div>
+                <div>
+                  <label for="rcSubDate">Date of Submission</label>
+                  <input id="rcSubDate" type="date" />
+                </div>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:10px;">
+                <button type="button" class="btn-secondary" style="width:auto; padding:8px 12px; font-size:12px;" onclick="setRuetStep(1)">&larr; Back</button>
+                <button type="button" class="btn-primary" style="flex:1; margin:0; padding:8px 12px; font-size:12px;" onclick="previewRuetCoverPage()">Preview / Apply Cover Page</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
         <div class="preview-header">
           <span id="previewSummary">No file selected</span>
           <span id="previewLayoutBadge">A4 • Portrait</span>
@@ -424,6 +548,19 @@
             <option value="9">9 pages per sheet</option>
             <option value="16">16 pages per sheet</option>
           </select>
+          <label style="display:flex; align-items:center; gap:8px; margin-top:10px; cursor:pointer; font-weight:500;">
+            <input type="checkbox" id="photocopyMode" style="width:auto; margin:0;" />
+            Photocopy / CamScanner Cleanup (Whitens &amp; sharpens photos)
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer; font-weight:500;">
+            <input type="checkbox" id="cropMargins" style="width:auto; margin:0;" />
+            Trim White Margins (Larger text on 2-up / 4-up / 6-up slides)
+          </label>
+          <label for="scheduleTime" style="margin-top:10px;">Schedule Print Time (Optional &mdash; Quiet Hours)</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input id="scheduleTime" type="time" style="margin:0; flex:1;" />
+            <button type="button" class="btn-secondary" style="width:auto; padding:8px 12px; font-size:12px;" onclick="document.getElementById('scheduleTime').value=''">Now</button>
+          </div>
         </details>
 
         <div class="estimate-bar" id="estimateBar">
@@ -501,6 +638,9 @@
     let activeAdminTab = 'home';
     let currentPdfDoc = null;
     let currentImgUrl = null;
+    let fetchedFileOverride = null;
+    let ruetDepartmentsList = [];
+    let ruetTeachersList = [];
     let backImgUrl = null;
     let currentQueuePaused = false;
     let currentFileIsPdf = false;
@@ -974,7 +1114,9 @@
     }
 
     async function handleFileSelect() {
-      const file = document.getElementById('file').files[0];
+      const fileInput = document.getElementById('file');
+      if (fileInput.files[0]) fetchedFileOverride = null;
+      const file = fileInput.files[0] || fetchedFileOverride;
       const meta = document.getElementById('fileMeta');
       const box = document.getElementById('previewBox');
 
@@ -1046,6 +1188,184 @@
         }
       }
     }
+
+
+    async function initRuetCoverGenerator() {
+      try {
+        const today = new Date().toISOString().slice(0, 10);
+        const subEl = document.getElementById('rcSubDate');
+        const expEl = document.getElementById('rcExpDate');
+        if (subEl && !subEl.value) subEl.value = today;
+        if (expEl && !expEl.value) expEl.value = today;
+
+        const res = await fetch('/api/ruet/departments');
+        const data = await res.json();
+        ruetDepartmentsList = Array.isArray(data.departments) ? data.departments : [];
+        const sSel = document.getElementById('rcDept');
+        const tSel = document.getElementById('rcTeacherDept');
+        if (sSel && tSel) {
+          const opts = ruetDepartmentsList.map(d => `<option value="${d.code}">${d.code} &mdash; ${d.name}</option>`).join('');
+          sSel.innerHTML = opts;
+          tSel.innerHTML = opts;
+        }
+        const saved = JSON.parse(localStorage.getItem('ruet_cover_profile') || '{}');
+        if (saved.roll) document.getElementById('rcStudentRoll').value = saved.roll;
+        if (saved.name) document.getElementById('rcStudentName').value = saved.name;
+        if (saved.section) document.getElementById('rcStudentSection').value = saved.section;
+        if (saved.group) document.getElementById('rcStudentGroup').value = saved.group;
+        if (saved.dept && sSel) {
+          sSel.value = saved.dept;
+          tSel.value = saved.dept;
+        }
+        await loadRuetTeachers((tSel && tSel.value) || 'EEE', false);
+      } catch (e) {}
+    }
+
+    function saveRuetProfile() {
+      try {
+        const prof = {
+          roll: document.getElementById('rcStudentRoll').value.trim(),
+          name: document.getElementById('rcStudentName').value.trim(),
+          dept: document.getElementById('rcDept').value,
+          section: document.getElementById('rcStudentSection').value.trim(),
+          group: document.getElementById('rcStudentGroup').value.trim()
+        };
+        localStorage.setItem('ruet_cover_profile', JSON.stringify(prof));
+      } catch (e) {}
+    }
+
+    function onRuetStudentDeptChange() {
+      saveRuetProfile();
+      const d = document.getElementById('rcDept').value;
+      const tSel = document.getElementById('rcTeacherDept');
+      if (tSel) {
+        tSel.value = d;
+        loadRuetTeachers(d, false);
+      }
+    }
+
+    async function loadRuetTeachers(deptCode, forceRefresh) {
+      const sel = document.getElementById('rcTeacherSelect');
+      if (!sel) return;
+      sel.innerHTML = '<option value="">Loading teachers from RUET...</option>';
+      try {
+        const res = await fetch(`/api/ruet/teachers?dept=${encodeURIComponent(deptCode || 'EEE')}${forceRefresh ? '&refresh=1' : ''}`);
+        const data = await res.json();
+        ruetTeachersList = Array.isArray(data.teachers) ? data.teachers : [];
+        let html = '<option value="">-- Select teacher or type below --</option>';
+        ruetTeachersList.forEach((t, idx) => {
+          const leaveTag = t.onLeave ? ' (On Leave)' : '';
+          html += `<option value="${idx}">${t.name} &mdash; ${t.designation}${leaveTag}</option>`;
+        });
+        sel.innerHTML = html;
+      } catch (e) {
+        sel.innerHTML = '<option value="">-- Type teacher manually below --</option>';
+      }
+    }
+
+    function onRuetTeacherPick() {
+      const idx = parseInt(document.getElementById('rcTeacherSelect').value, 10);
+      if (!isNaN(idx) && ruetTeachersList[idx]) {
+        document.getElementById('rcTeacherName').value = ruetTeachersList[idx].name;
+        document.getElementById('rcTeacherDesig').value = ruetTeachersList[idx].designation;
+      }
+    }
+
+    function setRuetStep(stepIdx) {
+      [0, 1, 2].forEach(i => {
+        const pane = document.getElementById(`rcStep${i}`);
+        const tab = document.getElementById(`rcTab${i}`);
+        if (pane) pane.classList.toggle('hidden', i !== stepIdx);
+        if (tab) {
+          tab.style.borderColor = (i === stepIdx) ? '#3b82f6' : '';
+          tab.style.color = (i === stepIdx) ? '#ffffff' : '';
+        }
+      });
+    }
+
+    function onRuetCoverTypeChange() {
+      const isLab = document.getElementById('rcCoverType').value === 'lab';
+      document.getElementById('lblRcExpNo').textContent = isLab ? 'Experiment No.' : 'Assignment No.';
+      document.getElementById('lblRcExpTitle').textContent = isLab ? 'Experiment Title' : 'Assignment Title';
+      document.getElementById('rcExpDateWrap').classList.toggle('hidden', !isLab);
+    }
+
+    function toggleRuetCover() {
+      const on = document.getElementById('ruetCoverEnabled').checked;
+      document.getElementById('ruetCoverForm').classList.toggle('hidden', !on);
+      document.getElementById('ruetCoverBadge').textContent = on ? 'Attach Page 1' : 'Off';
+      if (on && ruetDepartmentsList.length === 0) initRuetCoverGenerator();
+      renderPreview();
+    }
+
+    function getRuetCoverMeta() {
+      const enabled = document.getElementById('ruetCoverEnabled') && document.getElementById('ruetCoverEnabled').checked;
+      if (!enabled) return null;
+      const deptCode = document.getElementById('rcDept').value || 'EEE';
+      const deptObj = ruetDepartmentsList.find(d => d.code === deptCode);
+      return {
+        enabled: true,
+        coverType: document.getElementById('rcCoverType').value || 'lab',
+        deptCode,
+        deptName: deptObj ? deptObj.name : 'Electrical & Electronic Engineering',
+        studentRoll: document.getElementById('rcStudentRoll').value.trim(),
+        studentName: document.getElementById('rcStudentName').value.trim(),
+        studentSection: document.getElementById('rcStudentSection').value.trim(),
+        studentGroup: document.getElementById('rcStudentGroup').value.trim(),
+        courseNo: document.getElementById('rcCourseNo').value.trim(),
+        courseTitle: document.getElementById('rcCourseTitle').value.trim(),
+        expNo: document.getElementById('rcExpNo').value.trim(),
+        expTitle: document.getElementById('rcExpTitle').value.trim(),
+        teacherDept: document.getElementById('rcTeacherDept').value || deptCode,
+        teacherName: document.getElementById('rcTeacherName').value.trim(),
+        teacherDesignation: document.getElementById('rcTeacherDesig').value.trim(),
+        expDate: document.getElementById('rcExpDate').value,
+        subDate: document.getElementById('rcSubDate').value
+      };
+    }
+
+    async function previewRuetCoverPage() {
+      if (!currentUser) {
+        alert('Please sign in with Google first.');
+        return;
+      }
+      const meta = getRuetCoverMeta();
+      if (!meta) return;
+      const box = document.getElementById('previewBox');
+      const hasMainFile = Boolean(document.getElementById('file').files[0]);
+      document.getElementById('previewSummary').textContent = 'Generating cover...';
+      box.innerHTML = '<div class="preview-empty">Rendering official RUET cover page...</div>';
+      try {
+        const idToken = await currentUser.getIdToken();
+        const resp = await fetch('/api/ruet/cover-pdf', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${idToken}`
+          },
+          body: JSON.stringify(meta)
+        });
+        if (!resp.ok) {
+          let msg = `HTTP ${resp.status}`;
+          try { const j = await resp.json(); if (j && j.error) msg = j.error; } catch (_) {}
+          throw new Error(msg);
+        }
+        const blob = await resp.blob();
+        if (!hasMainFile) {
+          const fname = `Cover-${(meta.courseNo || 'RUET').replace(/\s+/g, '_')}-${meta.studentRoll || '01'}.pdf`;
+          fetchedFileOverride = new File([blob], fname, { type: 'application/pdf' });
+          fetchedFileOverride._isStandaloneCover = true;
+          document.getElementById('fileMeta').textContent = `${fname} (Standalone Cover Page)`;
+          await handleFileSelect();
+        } else {
+          await renderPreview();
+        }
+      } catch (err) {
+        box.innerHTML = `<div class="preview-empty">Cover error: ${err.message}</div>`;
+      }
+    }
+
+    setTimeout(() => { initRuetCoverGenerator(); }, 600);
 
     async function renderPreview() {
       const myToken = ++renderToken;
@@ -1418,7 +1738,7 @@
 
     async function sendJob() {
       if (!currentUser) return;
-      const file = document.getElementById('file').files[0];
+      const file = document.getElementById('file').files[0] || fetchedFileOverride;
       const msg = document.getElementById('msg');
       if (!file) { msg.className = 'msg-err'; msg.textContent = 'Please choose a PDF or image file.'; return; }
 
@@ -1444,6 +1764,23 @@
       form.append('pageMode', pageMode);
       form.append('customPages', customPages);
       form.append('pageOrder', document.getElementById('pageOrder').value);
+      form.append('photocopy', document.getElementById('photocopyMode').checked ? 'true' : 'false');
+      form.append('cropMargins', document.getElementById('cropMargins').checked ? 'true' : 'false');
+      const schedVal = (document.getElementById('scheduleTime').value || '').trim();
+      if (schedVal) {
+        const [hh, mm] = schedVal.split(':').map(n => parseInt(n, 10));
+        if (!isNaN(hh) && !isNaN(mm)) {
+          const target = new Date();
+          target.setHours(hh, mm, 0, 0);
+          if (target.getTime() <= Date.now()) target.setDate(target.getDate() + 1);
+          form.append('scheduledFor', String(target.getTime()));
+          form.append('scheduleLabel', schedVal);
+        }
+      }
+      const coverMeta = getRuetCoverMeta();
+      if (coverMeta && !file._isStandaloneCover) {
+        form.append('coverMeta', JSON.stringify(coverMeta));
+      }
       form.append('pagesPerSheet', document.getElementById('pagesPerSheet').value);
       form.append('copies', document.getElementById('copies').value);
       const layoutPreset = document.getElementById('layoutPreset').value;
