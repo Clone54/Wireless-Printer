@@ -23,12 +23,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     fonts-open-sans \
     fonts-dejavu-core \
     fonts-noto-color-emoji \
+    fonts-lohit-beng \
+    fonts-beng-extra \
     zip \
     unzip \
     ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 
-# Map Windows/Office fonts cleanly so LibreOffice never falls back to Dingbats/symbols
+# Optional custom/Bijoy fonts (drop SutonnyMJ.ttf into cloud-server/fonts/)
+COPY fonts/ /usr/local/share/fonts/custom/
+
+# Map Windows/Office & Bangla Unicode fonts cleanly
 RUN cat <<'FONTCONF' > /etc/fonts/local.conf
 <?xml version="1.0"?>
 <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
@@ -72,6 +77,38 @@ RUN cat <<'FONTCONF' > /etc/fonts/local.conf
   <alias>
     <family>Segoe UI Emoji</family>
     <prefer><family>Noto Color Emoji</family><family>DejaVu Sans</family></prefer>
+  </alias>
+  <alias>
+    <family>Vrinda</family>
+    <prefer><family>Lohit Bengali</family><family>Mukti</family></prefer>
+  </alias>
+  <alias>
+    <family>Nirmala UI</family>
+    <prefer><family>Lohit Bengali</family><family>DejaVu Sans</family></prefer>
+  </alias>
+  <alias>
+    <family>Shonar Bangla</family>
+    <prefer><family>Lohit Bengali</family><family>Mukti</family></prefer>
+  </alias>
+  <alias>
+    <family>SolaimanLipi</family>
+    <prefer><family>Lohit Bengali</family><family>Mukti</family></prefer>
+  </alias>
+  <alias>
+    <family>Nikosh</family>
+    <prefer><family>Lohit Bengali</family><family>Mukti</family></prefer>
+  </alias>
+  <alias>
+    <family>Kalpurush</family>
+    <prefer><family>Lohit Bengali</family><family>Mukti</family></prefer>
+  </alias>
+  <alias>
+    <family>Siyam Rupali</family>
+    <prefer><family>Lohit Bengali</family><family>Mukti</family></prefer>
+  </alias>
+  <alias>
+    <family>Noto Sans Bengali</family>
+    <prefer><family>Lohit Bengali</family><family>Mukti</family></prefer>
   </alias>
 </fontconfig>
 FONTCONF
