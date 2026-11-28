@@ -831,16 +831,57 @@ const PSRAM_CHUNK_THRESHOLD = 6500000; // 6.5 MB threshold (fits safely inside 7
 
 const OFFICE_EXTS = new Set(['.doc', '.docx', '.ppt', '.pptx', '.xls', '.xlsx', '.odt', '.ods', '.odp', '.txt', '.rtf']);
 
+async function sanitizeDocxShapes(inputPath) {
+  if (path.extname(inputPath).toLowerCase() !== '.docx') return null;
+  const tmpDir = path.join(JOBS_DIR, `docxfix_${crypto.randomBytes(4).toString('hex')}`);
+  const patchedDocx = `${tmpDir}.docx`;
+  try {
+    fs.mkdirSync(tmpDir, { recursive: true });
+    const u = await runFilter('unzip', ['-q', inputPath, '-d', tmpDir], null);
+    if (u.code !== 0) {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+      return null;
+    }
+    const docXmlPath = path.join(tmpDir, 'word', 'document.xml');
+    if (!fs.existsSync(docXmlPath)) {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+      return null;
+    }
+    const xml = fs.readFileSync(docXmlPath, 'utf8');
+    if (!xml.includes('prst="ellipse"') && !xml.includes('prst="roundRect"')) {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+      return null;
+    }
+    const fixedXml = xml
+      .replace(/<a:prstGeom prst="ellipse">/g, '<a:prstGeom prst="rect">')
+      .replace(/<a:prstGeom prst="roundRect">/g, '<a:prstGeom prst="rect">');
+    fs.writeFileSync(docXmlPath, fixedXml, 'utf8');
+    const z = await runFilter('sh', ['-c', `cd "${tmpDir}" && zip -qr "${patchedDocx}" .`], null);
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+    if (z.code === 0 && fs.existsSync(patchedDocx)) return patchedDocx;
+  } catch (e) {
+    try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
+  }
+  return null;
+}
+
 async function convertOfficeToPdf(inputPath, outDir) {
-  const baseName = path.basename(inputPath, path.extname(inputPath));
+  let srcPath = inputPath;
+  const patchedDocx = await sanitizeDocxShapes(inputPath);
+  if (patchedDocx) srcPath = patchedDocx;
+
+  const baseName = path.basename(srcPath, path.extname(srcPath));
   const outPdf = path.join(outDir, `${baseName}.pdf`);
   const res = await runFilter('libreoffice', [
     '--headless', '--norestore', '--nofirststartwizard',
     '-env:UserInstallation=file:///tmp/lo_profile',
     '--convert-to', 'pdf',
     '--outdir', outDir,
-    inputPath
+    srcPath
   ], null);
+  if (patchedDocx && fs.existsSync(patchedDocx)) {
+    fs.unlink(patchedDocx, () => {});
+  }
   if (fs.existsSync(outPdf)) return outPdf;
   console.error('[LibreOffice] Conversion failed:', res.stderr);
   return null;
