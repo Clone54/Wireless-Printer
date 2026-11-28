@@ -142,6 +142,7 @@ function startTelegramPoller() {
       { command: 'authorize', description: 'Allow direct print (/authorize email)' },
       { command: 'revoke', description: 'Require approval (/revoke email)' },
       { command: 'rates', description: 'Set rates (/rates color bw)' },
+      { command: 'keepalive', description: 'Print CMYK nozzle keepalive strip' },
       { command: 'help', description: 'Show all bot commands' }
     ]
   }).catch(() => {});
@@ -232,10 +233,79 @@ function startTelegramPoller() {
           }
 
           if (!upd.message.text) continue;
+          // A2. Direct URL printing from Telegram
+          if (!upd.message.text.trim().startsWith('/') && /https?:\/\/\S+/i.test(upd.message.text)) {
+            const rawText = upd.message.text.trim();
+            const urlMatch = rawText.match(/https?:\/\/\S+/i);
+            const targetUrl = urlMatch[0];
+            const cap = rawText.replace(targetUrl, '').toLowerCase();
+            const isGray = /\b(bw|b&w|gray|grey|mono)\b/.test(cap);
+            const usePhotocopy = /\b(photocopy|scan|xerox)\b/.test(cap);
+            const orientation = /\blandscape\b/.test(cap) ? 'landscape' : 'portrait';
+            const paper = /\ba5\b/.test(cap) ? 'A5' : (/\bletter\b/.test(cap) ? 'Letter' : 'A4');
+            const copyMatch = cap.match(/(\d+)\s*cop/);
+            const copies = copyMatch ? Math.max(1, Math.min(20, parseInt(copyMatch[1], 10) || 1)) : 1;
+            const jobId = crypto.randomBytes(6).toString('hex');
+            await telegramApi('sendMessage', { chat_id: chatId, text: `⏳ Fetching link for print...` });
+            try {
+              const fetched = await fetchPublicUrlToPrintable(targetUrl);
+              let localPath = fetched.filePath;
+              let ext = fetched.ext;
+              if (usePhotocopy) {
+                const cleanPath = path.join(JOBS_DIR, `tg_scan_${jobId}${ext}`);
+                const okClean = await applyPhotocopyFilter(localPath, ext, cleanPath);
+                if (okClean) { fs.unlink(localPath, () => {}); localPath = okClean; }
+              }
+              const pageList = await getSelectedPageList(localPath, ext, 'all', '');
+              const sheetsPerCopy = pageList.length;
+              const totalPages = sheetsPerCopy * copies;
+              let sheetIsColor = pageList.map(() => !isGray);
+              if (!isGray && ext === '.pdf') {
+                const pcm = await detectPdfPageColors(localPath, Math.max(...pageList, 1));
+                sheetIsColor = pageList.map(p => pcm[p - 1] !== false);
+              }
+              const colorSheets = sheetIsColor.filter(Boolean).length * copies;
+              const bwSheets = (sheetsPerCopy * copies) - colorSheets;
+              const costBdt = (colorSheets * rateColorBdt) + (bwSheets * rateBwBdt);
+              const effInk = colorSheets > 0 ? 'COLOR' : 'MONO';
+              const effColorMode = (colorSheets > 0 && bwSheets > 0) ? `Mixed (${colorSheets}C+${bwSheets}B)` : (colorSheets > 0 ? 'Color' : 'B&W');
+              const envVars = { PPD: PPD_PATH, PRINTER: 'epson_l3210', CUPS_SERVERROOT: '/etc/cups' };
+              const cupsOpts = ['-o', `PageSize=${paper}`, '-o', `media=${paper}`, '-o', `Ink=${effInk}`, '-o', 'MediaType=PLAIN_NORMAL', '-o', 'fit-to-page'];
+              if (orientation === 'landscape') cupsOpts.push('-o', 'landscape');
+              const optsStr = `PageSize=${paper} media=${paper} Ink=${effInk} MediaType=PLAIN_NORMAL fit-to-page`;
+              const rBuf = await renderEscprBuffer({ inputPath: localPath, ext, originalName: fetched.fileName, paper, cupsOpts, copies, optsStr, envVars });
+              fs.unlink(localPath, () => {});
+              if (!isValidEscpr(rBuf.finalBuf)) throw new Error('ESC/P-R conversion failed');
+              const outPath = path.join(JOBS_DIR, `${jobId}.prn`);
+              fs.writeFileSync(outPath, rBuf.finalBuf);
+              const job = {
+                id: jobId, uid: 'admin_telegram', userEmail: ADMIN_EMAIL, userName: 'Admin (Telegram)',
+                name: fetched.fileName, source: 'Telegram URL', device: 'Telegram Bot', ip: 'telegram',
+                colorMode: effColorMode, colorSheets, bwSheets, pagesPerCopy: sheetsPerCopy, pagesPerSheet: 1,
+                copies, totalPages, costBdt, paper, orientation, quality: 'PLAIN_NORMAL',
+                pageMode: 'all', customPages: '', size: rBuf.finalBuf.length,
+                chunks: [{ index: 0, filePath: outPath, size: rBuf.finalBuf.length }], currentChunk: 0,
+                status: 'queued', createdAt: new Date().toISOString(), filePath: outPath
+              };
+              jobs.push(job);
+              await saveJobToFirestore(job);
+              await telegramApi('sendMessage', { chat_id: chatId, text: `✅ Queued "${fetched.fileName}"\n📄 ${totalPages} sheet(s) • ${effColorMode} • ${costBdt} BDT` });
+            } catch (err) {
+              await telegramApi('sendMessage', { chat_id: chatId, text: `❌ Link print failed: ${err.message}` });
+            }
+            continue;
+          }
           const parts = String(upd.message.text).trim().split(/\s+/);
           const cmd = parts[0].toLowerCase().split('@')[0];
 
-          if (cmd === '/status' || cmd === '/start') {
+          if (cmd === '/keepalive') {
+            await telegramApi('sendMessage', { chat_id: chatId, text: '⏳ Generating CMYK nozzle keepalive strip...' });
+            const kaJob = await queueKeepaliveJob();
+            await telegramApi('sendMessage', {
+              chat_id: chatId,
+              text: kaJob ? '✅ Nozzle keepalive strip queued (0 BDT).' : '❌ Failed to generate keepalive strip.'
+            });
+          } else if (cmd === '/status' || cmd === '/start') {
             const espOnline = (Date.now() - lastEspSeen) < 15000;
             const printingJob = jobs.find(j => j.status === 'printing');
             const queuedJobs = jobs.filter(j => j.status === 'queued');
@@ -355,6 +425,18 @@ function startTelegramPoller() {
         const cb = upd.callback_query;
         if (!cb || !cb.data || !cb.message) continue;
         if (String(cb.message.chat.id) !== chatId) continue;
+        if (String(cb.data) === 'keepalive:print') {
+          const kaJob = await queueKeepaliveJob();
+          await telegramApi('answerCallbackQuery', { callback_query_id: cb.id, text: kaJob ? 'Keepalive queued!' : 'Failed' });
+          await telegramApi('sendMessage', { chat_id: chatId, text: kaJob ? '✅ Nozzle keepalive strip queued (0 BDT).' : '❌ Keepalive failed.' });
+          continue;
+        }
+        if (String(cb.data) === 'keepalive:skip') {
+          lastColorPrintedAt = Date.now();
+          keepaliveAlertSent = false;
+          await telegramApi('answerCallbackQuery', { callback_query_id: cb.id, text: 'Snoozed for 5 days' });
+          continue;
+        }
 
         const [action, jobId] = String(cb.data).split(':');
         const idx = jobs.findIndex(j => j.id === jobId);
@@ -887,6 +969,230 @@ async function convertOfficeToPdf(inputPath, outDir) {
   return null;
 }
 
+
+let lastColorPrintedAt = Date.now();
+let keepaliveAlertSent = false;
+
+async function applyPhotocopyFilter(inputPath, ext, outPath) {
+  if (ext === '.pdf') {
+    const tmpDir = path.join(JOBS_DIR, `scan_${crypto.randomBytes(4).toString('hex')}`);
+    fs.mkdirSync(tmpDir, { recursive: true });
+    try {
+      const prefix = path.join(tmpDir, 'p');
+      const r1 = await runFilter('pdftoppm', ['-png', '-r', '180', inputPath, prefix], null);
+      if (r1.code !== 0) throw new Error('pdftoppm failed');
+      const pages = fs.readdirSync(tmpDir).filter(f => f.endsWith('.png')).sort();
+      if (!pages.length) throw new Error('No pages rendered');
+      const cleaned = [];
+      for (const pg of pages) {
+        const src = path.join(tmpDir, pg);
+        const dst = path.join(tmpDir, `c_${pg}`);
+        const r2 = await runFilter('convert', [
+          src, '-auto-orient', '-deskew', '40%',
+          '(', '+clone', '-blur', '0x22', ')', '-compose', 'Divide_Src', '-composite',
+          '-normalize', '-level', '6%,88%', '-sharpen', '0x0.8', dst
+        ], null);
+        cleaned.push(r2.code === 0 && fs.existsSync(dst) ? dst : src);
+      }
+      const r3 = await runFilter('convert', [...cleaned, '-quality', '92', outPath], null);
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+      return r3.code === 0 && fs.existsSync(outPath) ? outPath : null;
+    } catch (e) {
+      try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
+      return null;
+    }
+  }
+  const r = await runFilter('convert', [
+    inputPath, '-auto-orient', '-deskew', '40%',
+    '(', '+clone', '-blur', '0x22', ')', '-compose', 'Divide_Src', '-composite',
+    '-normalize', '-level', '6%,88%', '-sharpen', '0x0.8', outPath
+  ], null);
+  return r.code === 0 && fs.existsSync(outPath) ? outPath : null;
+}
+
+async function cropPdfMargins(inputPdf, outPdf) {
+  const tmpDir = path.join(JOBS_DIR, `crop_${crypto.randomBytes(4).toString('hex')}`);
+  fs.mkdirSync(tmpDir, { recursive: true });
+  try {
+    const prefix = path.join(tmpDir, 'p');
+    const r1 = await runFilter('pdftoppm', ['-png', '-r', '150', inputPdf, prefix], null);
+    if (r1.code !== 0) throw new Error('pdftoppm failed');
+    const pages = fs.readdirSync(tmpDir).filter(f => f.endsWith('.png')).sort();
+    if (!pages.length) throw new Error('No pages');
+    const trimmed = [];
+    for (const pg of pages) {
+      const src = path.join(tmpDir, pg);
+      const dst = path.join(tmpDir, `t_${pg}`);
+      const r2 = await runFilter('convert', [
+        src, '-fuzz', '3%', '-trim', '+repage', '-bordercolor', 'white', '-border', '12', dst
+      ], null);
+      trimmed.push(r2.code === 0 && fs.existsSync(dst) ? dst : src);
+    }
+    const r3 = await runFilter('convert', [...trimmed, '-quality', '92', outPdf], null);
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+    return r3.code === 0 && fs.existsSync(outPdf) ? outPdf : null;
+  } catch (e) {
+    try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
+    return null;
+  }
+}
+
+function rewriteShareUrl(rawUrl) {
+  let u = String(rawUrl || '').trim();
+  let m = u.match(/docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/);
+  if (m) return { url: `https://docs.google.com/document/d/${m[1]}/export?format=pdf`, hintName: `google-doc-${m[1].slice(0, 6)}.pdf` };
+  m = u.match(/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_-]+)/);
+  if (m) return { url: `https://docs.google.com/presentation/d/${m[1]}/export/pdf`, hintName: `google-slides-${m[1].slice(0, 6)}.pdf` };
+  m = u.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+  if (m) return { url: `https://docs.google.com/spreadsheets/d/${m[1]}/export?format=pdf`, hintName: `google-sheet-${m[1].slice(0, 6)}.pdf` };
+  m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([a-zA-Z0-9_-]+)/);
+  if (m) return { url: `https://drive.google.com/uc?export=download&id=${m[1]}`, hintName: `drive-file-${m[1].slice(0, 6)}` };
+  return { url: u, hintName: '' };
+}
+
+function isBlockedHost(hostname) {
+  const h = String(hostname || '').toLowerCase();
+  if (!h || h === 'localhost' || h === '::1' || h.endsWith('.local')) return true;
+  if (/^(127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(h)) return true;
+  if (/^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(h)) return true;
+  return false;
+}
+
+function downloadHttpUrl(targetUrl, destPath, redirects = 0) {
+  return new Promise((resolve, reject) => {
+    if (redirects > 5) return reject(new Error('Too many redirects'));
+    let parsed;
+    try { parsed = new URL(targetUrl); } catch (e) { return reject(new Error('Invalid URL')); }
+    if (!['http:', 'https:'].includes(parsed.protocol)) return reject(new Error('Only http/https URLs allowed'));
+    if (isBlockedHost(parsed.hostname)) return reject(new Error('Private/local URLs are not allowed'));
+    if (parsed.hostname.includes('accounts.google.com')) {
+      return reject(new Error('Link is private — set Google sharing to "Anyone with the link"'));
+    }
+
+    const mod = parsed.protocol === 'https:' ? https : require('http');
+    const req = mod.get(targetUrl, {
+      timeout: 20000,
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) EpsonPrintRelay/1.0' }
+    }, (res) => {
+      if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
+        res.resume();
+        const nextUrl = new URL(res.headers.location, targetUrl).toString();
+        return downloadHttpUrl(nextUrl, destPath, redirects + 1).then(resolve).catch(reject);
+      }
+      if (res.statusCode !== 200) {
+        res.resume();
+        return reject(new Error(`Remote server returned HTTP ${res.statusCode}`));
+      }
+      let total = 0;
+      const ws = fs.createWriteStream(destPath);
+      res.on('data', (chunk) => {
+        total += chunk.length;
+        if (total > 25 * 1024 * 1024) {
+          req.destroy();
+          ws.destroy();
+          reject(new Error('Remote file exceeds 25 MB limit'));
+        }
+      });
+      res.pipe(ws);
+      ws.on('finish', () => ws.close(() => resolve({
+        contentType: String(res.headers['content-type'] || '').toLowerCase(),
+        disposition: String(res.headers['content-disposition'] || ''),
+        finalUrl: targetUrl
+      })));
+      ws.on('error', reject);
+    });
+    req.on('error', reject);
+    req.on('timeout', () => { req.destroy(); reject(new Error('Download timed out')); });
+  });
+}
+
+async function fetchPublicUrlToPrintable(rawUrl) {
+  const { url, hintName } = rewriteShareUrl(rawUrl);
+  const tmpRaw = path.join(UPLOADS_DIR, `url_${crypto.randomBytes(6).toString('hex')}`);
+  const meta = await downloadHttpUrl(url, tmpRaw);
+  const ct = meta.contentType;
+  let fname = hintName;
+  const cdMatch = meta.disposition.match(/filename\*?=(?:UTF-8'')?["']?([^"';\n]+)/i);
+  if (cdMatch && cdMatch[1]) fname = decodeURIComponent(cdMatch[1].trim());
+  if (!fname) {
+    try { fname = path.basename(new URL(meta.finalUrl).pathname) || 'webpage'; } catch (_) { fname = 'webpage'; }
+  }
+
+  let ext = path.extname(fname).toLowerCase();
+  if (!ext) {
+    if (ct.includes('pdf')) ext = '.pdf';
+    else if (ct.includes('png')) ext = '.png';
+    else if (ct.includes('jpeg') || ct.includes('jpg')) ext = '.jpg';
+    else if (ct.includes('wordprocessingml')) ext = '.docx';
+    else if (ct.includes('presentationml')) ext = '.pptx';
+    else if (ct.includes('spreadsheetml')) ext = '.xlsx';
+    else if (ct.includes('html')) ext = '.html';
+    else ext = '.pdf';
+    fname += ext;
+  }
+
+  const stagedPath = `${tmpRaw}${ext}`;
+  fs.renameSync(tmpRaw, stagedPath);
+
+  if (ext === '.html' || ext === '.htm' || ct.includes('text/html')) {
+    const sample = fs.readFileSync(stagedPath, 'utf8').slice(0, 4000);
+    if (sample.includes('ServiceLogin') || sample.includes('accounts.google.com')) {
+      fs.unlink(stagedPath, () => {});
+      throw new Error('Link is private — set Google sharing to "Anyone with the link"');
+    }
+    const convPdf = await convertOfficeToPdf(stagedPath, JOBS_DIR);
+    fs.unlink(stagedPath, () => {});
+    if (!convPdf) throw new Error('Could not convert webpage to PDF');
+    return { filePath: convPdf, fileName: fname.replace(/\.html?$/i, '.pdf'), ext: '.pdf', mime: 'application/pdf' };
+  }
+
+  if (OFFICE_EXTS.has(ext)) {
+    const convPdf = await convertOfficeToPdf(stagedPath, JOBS_DIR);
+    fs.unlink(stagedPath, () => {});
+    if (!convPdf) throw new Error('Could not convert Office document to PDF');
+    return { filePath: convPdf, fileName: fname.replace(/\.[^.]+$/, '.pdf'), ext: '.pdf', mime: 'application/pdf' };
+  }
+
+  const mime = ext === '.pdf' ? 'application/pdf' : (ext === '.png' ? 'image/png' : 'image/jpeg');
+  return { filePath: stagedPath, fileName: fname, ext, mime };
+}
+
+async function queueKeepaliveJob() {
+  const jobId = crypto.randomBytes(6).toString('hex');
+  const kaPdf = path.join(JOBS_DIR, `ka_${jobId}.pdf`);
+  const outPath = path.join(JOBS_DIR, `${jobId}.prn`);
+  const r = await runFilter('convert', [
+    '-size', '1240x1754', 'xc:white',
+    '-fill', 'cyan', '-draw', 'rectangle 80,60 320,105',
+    '-fill', 'magenta', '-draw', 'rectangle 350,60 590,105',
+    '-fill', 'yellow', '-draw', 'rectangle 620,60 860,105',
+    '-fill', 'black', '-draw', 'rectangle 890,60 1130,105',
+    kaPdf
+  ], null);
+  if (r.code !== 0 || !fs.existsSync(kaPdf)) return null;
+  const envVars = { PPD: PPD_PATH, PRINTER: 'epson_l3210', CUPS_SERVERROOT: '/etc/cups' };
+  const cupsOpts = ['-o', 'PageSize=A4', '-o', 'media=A4', '-o', 'Ink=COLOR', '-o', 'MediaType=PLAIN_NORMAL', '-o', 'fit-to-page'];
+  const optsStr = 'PageSize=A4 media=A4 Ink=COLOR MediaType=PLAIN_NORMAL fit-to-page';
+  const rBuf = await renderEscprBuffer({ inputPath: kaPdf, ext: '.pdf', originalName: 'Nozzle_Keepalive.pdf', paper: 'A4', cupsOpts, copies: 1, optsStr, envVars });
+  fs.unlink(kaPdf, () => {});
+  if (!isValidEscpr(rBuf.finalBuf)) return null;
+  fs.writeFileSync(outPath, rBuf.finalBuf);
+  const job = {
+    id: jobId, uid: 'system_keepalive', userEmail: ADMIN_EMAIL, userName: 'System Keepalive',
+    name: 'Nozzle_Keepalive.pdf', source: 'Keepalive', device: 'Auto-Keepalive', ip: 'system',
+    colorMode: 'Color', colorSheets: 1, bwSheets: 0, pagesPerCopy: 1, pagesPerSheet: 1,
+    copies: 1, totalPages: 1, costBdt: 0, paper: 'A4', orientation: 'portrait', quality: 'PLAIN_NORMAL',
+    pageMode: 'all', customPages: '', size: rBuf.finalBuf.length,
+    chunks: [{ index: 0, filePath: outPath, size: rBuf.finalBuf.length }], currentChunk: 0,
+    status: 'queued', createdAt: new Date().toISOString(), filePath: outPath
+  };
+  jobs.push(job);
+  lastColorPrintedAt = Date.now();
+  keepaliveAlertSent = false;
+  await saveJobToFirestore(job);
+  return job;
+}
+
 async function composePresetPdf({ inputPath, ext, backPath, preset, passportCopies = 5, paper, orientation, outPdfPath }) {
   // 300 DPI page dimensions
   const dims300 = {
@@ -1385,6 +1691,21 @@ app.post('/api/admin/reset-due', requireGoogleUser, express.json(), async (req, 
   res.json({ ok: true });
 });
 
+app.post('/api/fetch-url', requireGoogleUser, express.json(), async (req, res) => {
+  const rawUrl = String((req.body && req.body.url) || '').trim();
+  if (!rawUrl) return res.status(400).json({ error: 'URL is required' });
+  try {
+    const fetched = await fetchPublicUrlToPrintable(rawUrl);
+    const buf = fs.readFileSync(fetched.filePath);
+    fs.unlink(fetched.filePath, () => {});
+    res.setHeader('Content-Type', fetched.mime);
+    res.setHeader('X-Fetched-Filename', encodeURIComponent(fetched.fileName));
+    return res.send(buf);
+  } catch (err) {
+    return res.status(400).json({ error: err.message || 'Could not fetch URL' });
+  }
+});
+
 app.post('/api/preview-office', requireGoogleUser, upload.single('file'), async (req, res) => {
   const f = req.file;
   if (!f) return res.status(400).json({ error: 'No file uploaded' });
@@ -1474,6 +1795,10 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
   const pageOrder = req.body.pageOrder === 'normal' ? 'normal' : 'reverse';
   const pageMode = req.body.pageMode || 'all';
   const customPages = String(req.body.customPages || '').replace(/[^0-9,\-]/g, '');
+  const photocopy = req.body.photocopy === 'true' || req.body.photocopy === '1';
+  const cropMargins = req.body.cropMargins === 'true' || req.body.cropMargins === '1';
+  const scheduledFor = parseInt(req.body.scheduledFor || '0', 10) || 0;
+  const scheduleLabel = String(req.body.scheduleLabel || '').slice(0, 24);
   let quality = ['PLAIN_NORMAL', 'PLAIN_HIGH'].includes(req.body.quality)
     ? req.body.quality
     : 'PLAIN_NORMAL';
@@ -1500,6 +1825,24 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
     extraCleanup.push(inputPath);
     inputPath = convertedPdf;
     ext = '.pdf';
+  }
+
+  if (photocopy) {
+    const cleanPath = path.join(JOBS_DIR, `${jobId}_scan${ext}`);
+    const cleaned = await applyPhotocopyFilter(inputPath, ext, cleanPath);
+    if (cleaned) {
+      extraCleanup.push(inputPath);
+      inputPath = cleaned;
+    }
+  }
+
+  if (cropMargins && ext === '.pdf') {
+    const croppedPdf = path.join(JOBS_DIR, `${jobId}_crop.pdf`);
+    const cropped = await cropPdfMargins(inputPath, croppedPdf);
+    if (cropped) {
+      extraCleanup.push(inputPath);
+      inputPath = cropped;
+    }
   }
 
   let activePageMode = pageMode;
@@ -1710,7 +2053,9 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
       size: totalSize,
       chunks,
       currentChunk: 0,
-      status: (isPhotoGlossyPassport || !(req.user.isAdmin || Boolean((dbCache.users[req.user.uid] || {}).authorized))) ? 'awaiting_admin' : 'queued',
+      status: (isPhotoGlossyPassport || !(req.user.isAdmin || Boolean((dbCache.users[req.user.uid] || {}).authorized))) ? 'awaiting_admin' : ((scheduledFor > (Date.now() + 10000)) ? 'scheduled' : 'queued'),
+      scheduledFor: (scheduledFor > (Date.now() + 10000)) ? scheduledFor : 0,
+      scheduleLabel,
       createdAt: new Date().toISOString(),
       filePath: chunks[0].filePath
     };
@@ -2096,3 +2441,38 @@ app.listen(PORT, () => {
   ensureDbCacheLoaded();
   startTelegramPoller();
 });
+
+// Scheduled print release loop (every 15s)
+setInterval(() => {
+  const now = Date.now();
+  for (const j of jobs) {
+    if (j.status === 'scheduled' && j.scheduledFor && now >= j.scheduledFor) {
+      j.status = 'queued';
+      saveJobToFirestore(j).catch(() => {});
+      console.log(`[Scheduler] Released scheduled job ${j.id} (${j.name})`);
+    }
+  }
+}, 15000);
+
+// Epson L3210 5-day Anti-Clog Keepalive check (every 1 hour)
+setInterval(() => {
+  const espOnline = (Date.now() - lastEspSeen) < 15000;
+  const fiveDaysMs = 5 * 24 * 60 * 60 * 1000;
+  if (espOnline && !keepaliveAlertSent && (Date.now() - lastColorPrintedAt) > fiveDaysMs) {
+    keepaliveAlertSent = true;
+    const botToken = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+    const chatId = (process.env.TELEGRAM_CHAT_ID || '').trim();
+    if (botToken && chatId) {
+      telegramApi('sendMessage', {
+        chat_id: chatId,
+        text: '🧪 Epson L3210 Anti-Clog Reminder: No color print in 5+ days. Print a tiny CMYK keepalive strip?',
+        reply_markup: {
+          inline_keyboard: [[
+            { text: '🖨️ Print Keepalive Strip', callback_data: 'keepalive:print' },
+            { text: '⏭️ Snooze 5 Days', callback_data: 'keepalive:skip' }
+          ]]
+        }
+      }).catch(() => {});
+    }
+  }
+}, 3600000);
