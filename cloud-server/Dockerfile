@@ -23,7 +23,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     fonts-open-sans \
     fonts-dejavu-core \
     fonts-noto-color-emoji \
-    fonts-lohit-beng \
+    fonts-lohit-beng-bengali \
     fonts-beng-extra \
     zip \
     unzip \
