@@ -1010,10 +1010,40 @@
         totalLoadedPages = 1;
         await renderPreview();
       } else {
-        totalLoadedPages = 1;
-        document.getElementById('previewSummary').textContent = 'Office document ready';
-        box.innerHTML = `<div class="preview-empty"><b>${file.name}</b><br><br>Word / PowerPoint / Excel files are converted to PDF automatically on the server before printing.</div>`;
-        updateEstimate(1);
+        if (!currentUser) {
+          totalLoadedPages = 1;
+          document.getElementById('previewSummary').textContent = 'Sign in to preview';
+          box.innerHTML = `<div class="preview-empty"><b>${file.name}</b><br><br>Please sign in with Google to generate a live preview for Word, PowerPoint, Excel, or text files.</div>`;
+          updateEstimate(1);
+          return;
+        }
+        document.getElementById('previewSummary').textContent = 'Converting...';
+        box.innerHTML = '<div class="preview-empty">Converting document on server for live preview...</div>';
+        try {
+          const idToken = await currentUser.getIdToken();
+          const form = new FormData();
+          form.append('file', file);
+          const resp = await fetch('/api/preview-office', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${idToken}` },
+            body: form
+          });
+          if (!resp.ok) {
+            let msg = `HTTP ${resp.status}`;
+            try { const j = await resp.json(); if (j && j.error) msg = j.error; } catch (_) {}
+            throw new Error(msg);
+          }
+          const buf = await resp.arrayBuffer();
+          currentFileIsPdf = true;
+          currentPdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+          totalLoadedPages = currentPdfDoc.numPages;
+          await renderPreview();
+        } catch (err) {
+          totalLoadedPages = 1;
+          document.getElementById('previewSummary').textContent = 'Office document ready';
+          box.innerHTML = `<div class="preview-empty"><b>${file.name}</b><br><br>Preview unavailable (${err.message}), but you can still print it directly.</div>`;
+          updateEstimate(1);
+        }
       }
     }
 

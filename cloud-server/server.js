@@ -1344,6 +1344,47 @@ app.post('/api/admin/reset-due', requireGoogleUser, express.json(), async (req, 
   res.json({ ok: true });
 });
 
+app.post('/api/preview-office', requireGoogleUser, upload.single('file'), async (req, res) => {
+  const f = req.file;
+  if (!f) return res.status(400).json({ error: 'No file uploaded' });
+
+  const originalName = decodeFilename(f.originalname);
+  const ext = path.extname(originalName).toLowerCase();
+  const inputPath = `${f.path}${ext}`;
+  try {
+    fs.renameSync(f.path, inputPath);
+  } catch (e) {
+    if (fs.existsSync(f.path)) fs.unlink(f.path, () => {});
+    return res.status(500).json({ error: 'Failed to stage preview file' });
+  }
+
+  let convertedPdf = null;
+  const cleanup = () => {
+    if (fs.existsSync(inputPath)) fs.unlink(inputPath, () => {});
+    if (convertedPdf && fs.existsSync(convertedPdf)) fs.unlink(convertedPdf, () => {});
+  };
+
+  if (!OFFICE_EXTS.has(ext)) {
+    cleanup();
+    return res.status(400).json({ error: `Unsupported preview format: ${ext || 'unknown'}` });
+  }
+
+  try {
+    convertedPdf = await convertOfficeToPdf(inputPath, JOBS_DIR);
+    if (!convertedPdf || !fs.existsSync(convertedPdf)) {
+      cleanup();
+      return res.status(500).json({ error: 'Could not convert Office document for preview.' });
+    }
+    const pdfBuf = fs.readFileSync(convertedPdf);
+    cleanup();
+    res.setHeader('Content-Type', 'application/pdf');
+    return res.send(pdfBuf);
+  } catch (err) {
+    cleanup();
+    return res.status(500).json({ error: err.message || 'Preview conversion failed' });
+  }
+});
+
 app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', maxCount: 1 }, { name: 'backFile', maxCount: 1 }]), async (req, res) => {
   const mainFile = (req.files && req.files.file && req.files.file[0]) || req.file;
   const backUpload = req.files && req.files.backFile && req.files.backFile[0];
