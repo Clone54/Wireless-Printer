@@ -1988,6 +1988,7 @@ async function updateJobStatusInFirestore(job, ok) {
 }
 
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/assets', express.static(path.join(__dirname, 'assets')));
 
 app.get('/api/public-config', (req, res) => {
   res.json({
