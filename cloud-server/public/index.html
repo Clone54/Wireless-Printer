@@ -407,7 +407,7 @@
     </div>
 
     <div id="unauthBanner" class="hidden" style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.35);color:#bfdbfe;border-radius:12px;padding:11px 16px;font-size:13px;">
-      Your account is awaiting Admin authorization — uploaded jobs will be sent to Admin for approval via Telegram before printing.
+      Your account is awaiting Admin authorization — uploaded jobs will be sent to Admin for approval before printing.
     </div>
 
     <div id="queuePausedBanner" class="hidden" style="background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.4);color:#fde68a;border-radius:12px;padding:11px 16px;font-size:13px;font-weight:500;">
@@ -461,7 +461,7 @@
 
         <div id="fileCartWrap" class="hidden" style="margin-top:8px;">
           <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#94a3b8;">
-            <span id="fileCartTitle">Selected Files (Merged in order)</span>
+            <span id="fileCartTitle">Selected Files</span>
             <div style="display:flex; gap:6px;">
               <button type="button" class="btn-mini" onclick="triggerAddMoreFiles()">+ Add File</button>
               <button type="button" class="btn-mini" onclick="clearFileCart()">Clear</button>
@@ -485,7 +485,7 @@
           </summary>
           <label style="display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer; font-weight:600; color:#e2e8f0;">
             <input type="checkbox" id="ruetCoverEnabled" style="width:auto; margin:0;" onchange="toggleRuetCover()" />
-            Attach RUET Cover Page as Page 1 (or generate standalone)
+            Attach RUET Cover Page as Page 1
           </label>
 
           <div id="ruetCoverForm" class="hidden" style="margin-top:10px;">
@@ -499,11 +499,11 @@
               <div class="row-2">
                 <div>
                   <label for="rcStudentRoll">Student ID / Roll</label>
-                  <input id="rcStudentRoll" type="text" placeholder="2301133" oninput="saveRuetProfile()" />
+                  <input id="rcStudentRoll" type="text" placeholder="YOUR ROLL" oninput="saveRuetProfile()" />
                 </div>
                 <div>
                   <label for="rcStudentName">Full Name</label>
-                  <input id="rcStudentName" type="text" placeholder="Firoz Ahmed" oninput="saveRuetProfile()" />
+                  <input id="rcStudentName" type="text" placeholder="YOUR FULL NAME" oninput="saveRuetProfile()" />
                 </div>
               </div>
               <div class="row-3">
@@ -513,11 +513,11 @@
                 </div>
                 <div>
                   <label for="rcStudentSection">Section (opt)</label>
-                  <input id="rcStudentSection" type="text" placeholder="C" oninput="saveRuetProfile()" />
+                  <input id="rcStudentSection" type="text" placeholder="YOUR SECTION" oninput="saveRuetProfile()" />
                 </div>
                 <div>
                   <label for="rcStudentGroup">Group (opt)</label>
-                  <input id="rcStudentGroup" type="text" placeholder="C1" oninput="saveRuetProfile()" />
+                  <input id="rcStudentGroup" type="text" placeholder="YOUR GROUP" oninput="saveRuetProfile()" />
                 </div>
               </div>
               <button type="button" class="btn-secondary" style="margin-top:10px; padding:7px 12px; font-size:12px;" onclick="setRuetStep(1)">Next: Course &amp; Info &rarr;</button>
@@ -538,27 +538,27 @@
                 <div>
                   <label for="rcCoverType">Cover Type</label>
                   <select id="rcCoverType" onchange="onRuetCoverTypeChange()">
-                    <option value="lab">Lab Report (Experiment)</option>
+                    <option value="lab">Lab Report</option>
                     <option value="assignment">Assignment</option>
                   </select>
                 </div>
                 <div>
                   <label for="rcExpNo" id="lblRcExpNo">Experiment No.</label>
-                  <input id="rcExpNo" type="text" placeholder="01" />
+                  <input id="rcExpNo" type="text" placeholder="EXPERIMENT NUMBER" />
                 </div>
               </div>
               <div class="row-2">
                 <div>
                   <label for="rcCourseNo">Course No.</label>
-                  <input id="rcCourseNo" type="text" placeholder="EEE 2208" />
+                  <input id="rcCourseNo" type="text" placeholder="COURSE NUMBER" />
                 </div>
                 <div>
                   <label for="rcCourseTitle">Course Title</label>
-                  <input id="rcCourseTitle" type="text" placeholder="Electrical Machine I Sessional" />
+                  <input id="rcCourseTitle" type="text" placeholder="COURSE TITLE" />
                 </div>
               </div>
               <label for="rcExpTitle" id="lblRcExpTitle">Experiment Title</label>
-              <input id="rcExpTitle" type="text" placeholder="Observation of Construction and operation of..." />
+              <input id="rcExpTitle" type="text" placeholder="EXPERIMENT TITLE" />
               <div style="display:flex; gap:8px; margin-top:10px;">
                 <button type="button" class="btn-secondary" style="flex:1; padding:7px 10px; font-size:12px;" onclick="setRuetStep(0)">&larr; Back</button>
                 <button type="button" class="btn-secondary" style="flex:1; padding:7px 10px; font-size:12px;" onclick="setRuetStep(2)">Next: Teacher &amp; Dates &rarr;</button>
@@ -582,11 +582,11 @@
               <div class="row-2">
                 <div>
                   <label for="rcTeacherName">Teacher Name</label>
-                  <input id="rcTeacherName" type="text" placeholder="Md. Ruhul Amin Ratul" />
+                  <input id="rcTeacherName" type="text" placeholder="TEACHER NAME" />
                 </div>
                 <div>
                   <label for="rcTeacherDesig">Designation</label>
-                  <input id="rcTeacherDesig" type="text" placeholder="Assistant Professor" />
+                  <input id="rcTeacherDesig" type="text" placeholder="DESIGNATION" />
                 </div>
               </div>
               <div class="row-2">
@@ -601,7 +601,7 @@
               </div>
               <div style="display:flex; gap:8px; margin-top:10px;">
                 <button type="button" class="btn-secondary" style="width:auto; padding:8px 12px; font-size:12px;" onclick="setRuetStep(1)">&larr; Back</button>
-                <button type="button" class="btn-primary" style="flex:1; margin:0; padding:8px 12px; font-size:12px;" onclick="previewRuetCoverPage()">Preview / Apply Cover Page</button>
+                <button type="button" class="btn-primary" style="flex:1; margin:0; padding:8px 12px; font-size:12px;" onclick="previewRuetCoverPage()">Apply Cover Page</button>
               </div>
             </div>
           </div>
@@ -681,8 +681,8 @@
           <label for="layoutPreset">ID Card / Photo Preset</label>
           <select id="layoutPreset" onchange="togglePresetBack(); renderPreview();">
             <option value="none">Normal Document / Photo</option>
-            <option value="cheat_sheet">Exam Cheat-Sheet / Formula Sheet (4-up + Auto-Trim Margins)</option>
-            <option value="id_card">ID Card / NID (Front + Back on 1 Sheet)</option>
+            <option value="cheat_sheet">Exam Cheat-Sheet / Formula Sheet</option>
+            <option value="id_card">ID Card / NID</option>
             <option value="passport">Passport Photos (Min 5 Copies)</option>
           </select>
           <div id="idBackWrap" class="hidden">
@@ -718,7 +718,7 @@
           </label>
           <label style="display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer; font-weight:500;">
             <input type="checkbox" id="cropMargins" style="width:auto; margin:0;" />
-            Trim White Margins (Larger text on 2-up / 4-up / 6-up slides)
+            Trim White Margins
           </label>
           <label for="scheduleTime" style="margin-top:10px;">Schedule Print Time (Optional &mdash; Quiet Hours)</label>
           <div style="display:flex; gap:8px; align-items:center;">
