@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Epson L3210 Cloud Print</title>
+  <title>Firoz Cloud Print</title>
+  <link rel="icon" type="image/png" href="../assets/logo.png" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -33,6 +34,13 @@
       width: 100%; max-width: 560px; margin: auto; background: var(--card);
       border: 1px solid var(--border); border-radius: 18px; padding: 28px 24px; text-align: center;
       box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .login-logo {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      margin-bottom: 12px;
+      border-radius: 14px;
     }
     .login-wrap h1 { margin: 0 0 6px; font-size: 23px; letter-spacing: -0.01em; }
     .login-wrap p { color: var(--muted); font-size: 13px; margin: 0 0 18px; line-height: 1.5; }
@@ -174,10 +182,19 @@
     }
     .brand-wrap { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-      display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff;
-      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35); flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
     .nav-links-pc {
       display: flex; align-items: center; gap: 6px;
@@ -314,6 +331,7 @@
 
   <!-- Google Sign-In Screen -->
   <div id="loginScreen" class="login-wrap">
+    <img src="../assets/logo.png" class="login-logo" alt="Firoz Cloud Print Logo" />
     <h1>Firoz Cloud Print</h1>
     <p id="loginHint">Print Documents wirelessly from any network in 4 simple steps.</p>
     <div class="rate-banner">
@@ -367,7 +385,9 @@
   <div id="dashboard" class="container hidden">
     <div class="header">
       <div class="brand-wrap">
-        <div class="brand-icon">&#128424;&#65039;</div>
+        <div class="brand-icon">
+          <img src="../assets/logo.png" alt="Firoz Cloud Print Logo" />
+        </div>
         <div>
           <h1>Firoz Cloud Print</h1>
           <p class="sub" id="userSub">Signed in</p>
