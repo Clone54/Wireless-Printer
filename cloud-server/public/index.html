@@ -163,6 +163,114 @@
       overflow: hidden; background: #fff;
     }
     .sheet-cell canvas, .sheet-cell img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+
+
+    /* Responsive Top Navbar (PC Tabs + Mobile 3-Bar Menu) */
+    .header {
+      background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 16px;
+      padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28); position: sticky; top: 10px; z-index: 50;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35); flex-shrink: 0;
+    }
+    .nav-links-pc {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(7, 11, 20, 0.6); border: 1px solid var(--border);
+      padding: 5px; border-radius: 11px;
+    }
+    .nav-tab-btn {
+      width: auto !important; margin: 0 !important; padding: 7px 14px !important;
+      border-radius: 8px !important; border: none !important; background: transparent !important;
+      color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.18s;
+      white-space: nowrap;
+    }
+    .nav-tab-btn:hover { color: var(--text); background: rgba(59, 130, 246, 0.12) !important; }
+    .nav-tab-btn.active { background: var(--accent) !important; color: #ffffff !important; box-shadow: 0 2px 10px rgba(59, 130, 246, 0.35); }
+    .hamburger-btn {
+      display: none; width: 38px !important; height: 38px !important; padding: 0 !important; margin: 0 !important;
+      border-radius: 10px !important; border: 1px solid var(--border) !important;
+      background: var(--card-2) !important; color: var(--text); font-size: 20px;
+      align-items: center; justify-content: center; cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none; flex-direction: column; gap: 6px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+    }
+    .mobile-drawer.open { display: flex; }
+    .mobile-drawer .nav-tab-btn { width: 100% !important; text-align: left; padding: 10px 14px !important; }
+    .mobile-drawer-footer {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding-top: 10px; margin-top: 4px; border-top: 1px solid var(--border);
+    }
+    @media (max-width: 860px) {
+      .nav-links-pc, .header-actions-pc { display: none !important; }
+      .hamburger-btn { display: inline-flex !important; }
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.78), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 16px;
+      padding: 20px; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22);
+    }
+    .stat-card {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(148, 163, 184, 0.15); border-radius: 14px; padding: 14px 16px;
+    }
+
+    .file-cart-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .file-cart-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; font-size: 12px; color: #e2e8f0;
+    }
+    .file-cart-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .file-cart-actions { display: flex; gap: 4px; align-items: center; }
+    .btn-mini {
+      width: auto !important; margin: 0 !important; padding: 3px 7px !important;
+      font-size: 11px !important; border-radius: 6px !important; cursor: pointer;
+      background: rgba(148,163,184,0.14); border: 1px solid var(--border); color: #cbd5e1;
+    }
+    .btn-mini:hover { border-color: var(--accent); color: #fff; }
+    .sheet-cell { position: relative; cursor: pointer; }
+    .sheet-cell.page-excluded { opacity: 0.25; filter: grayscale(100%); }
+    .page-pick-badge {
+      position: absolute; top: 4px; right: 4px; z-index: 3;
+      background: rgba(15,23,42,0.82); color: #4ade80; border: 1px solid rgba(74,222,128,0.45);
+      border-radius: 5px; padding: 1px 5px; font-size: 10px; font-weight: 700; pointer-events: none;
+    }
+    .sheet-cell.page-excluded .page-pick-badge { color: #f87171; border-color: rgba(248,113,113,0.45); }
+    .live-job-banner {
+      background: rgba(30,41,59,0.95); border: 1px solid rgba(59,130,246,0.45);
+      border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .live-job-bar-bg { width: 100%; height: 7px; background: #0f172a; border-radius: 999px; overflow: hidden; }
+    .live-job-bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #22c55e); transition: width 0.35s ease; }
+    .crop-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.82); z-index: 999;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .crop-modal-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; max-width: 520px; width: 100%; display: flex; flex-direction: column; gap: 10px;
+    }
+    .crop-stage {
+      position: relative; background: #070b14; border: 1px solid var(--border); border-radius: 8px;
+      overflow: hidden; display: flex; align-items: center; justify-content: center; max-height: 360px;
+      user-select: none; touch-action: none;
+    }
+    .crop-stage canvas { max-width: 100%; max-height: 340px; display: block; }
+    .crop-rect {
+      position: absolute; border: 2px dashed #38bdf8; background: rgba(56,189,248,0.14);
+      pointer-events: none;
+    }
+
     .sheet-label {
       font-size: 11px; color: #94a3b8; margin-top: -8px;
     }
@@ -258,24 +366,45 @@
   <!-- Main Dashboard -->
   <div id="dashboard" class="container hidden">
     <div class="header">
-      <div>
-        <h1>Firoz Cloud Print</h1>
-        <p class="sub" id="userSub">Signed in</p>
+      <div class="brand-wrap">
+        <div class="brand-icon">&#128424;&#65039;</div>
+        <div>
+          <h1>Firoz Cloud Print</h1>
+          <p class="sub" id="userSub">Signed in</p>
+        </div>
       </div>
+
+      <!-- PC Navigation Bar -->
+      <nav id="adminNav" class="nav-links-pc">
+        <button type="button" class="nav-tab-btn active" id="navHomeBtn" onclick="setAdminTab('home')">&#128196; Print</button>
+        <button type="button" class="nav-tab-btn" id="navCoverBtn" onclick="setAdminTab('cover')">&#127891; RUET Cover</button>
+        <button type="button" class="nav-tab-btn" id="navJobsBtn" onclick="setAdminTab('jobs')">&#128338; Jobs &amp; History</button>
+        <button type="button" class="nav-tab-btn hidden" id="navUsersBtn" onclick="setAdminTab('users')">&#128101; Users &amp; Dues</button>
+      </nav>
+
       <div class="header-right">
         <span id="roleBadge" class="badge admin-tag hidden">Admin</span>
         <span id="espBadge" class="badge off">Checking...</span>
-        <button class="btn-ghost hidden" id="pauseQueueBtn" onclick="toggleQueuePause()">Pause Queue</button>
-        <button class="btn-ghost" onclick="logout()">Sign Out</button>
+        <div class="header-actions-pc" style="display:flex; gap:8px; align-items:center;">
+          <button class="btn-ghost hidden" id="pauseQueueBtn" onclick="toggleQueuePause()">Pause Queue</button>
+          <button class="btn-ghost" onclick="logout()">Sign Out</button>
+        </div>
+        <!-- Mobile 3-Bar Menu Button -->
+        <button type="button" class="hamburger-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Menu">&#9776;</button>
       </div>
     </div>
 
-    <!-- Admin 3-Page Navbar -->
-    <nav id="adminNav" class="admin-nav hidden">
-      <button class="admin-nav-btn active" id="navHomeBtn" onclick="setAdminTab('home')">Home</button>
-      <button class="admin-nav-btn" id="navUsersBtn" onclick="setAdminTab('users')">Users</button>
-      <button class="admin-nav-btn" id="navJobsBtn" onclick="setAdminTab('jobs')">Jobs</button>
-    </nav>
+    <!-- Mobile Collapsible 3-Bar Drawer -->
+    <div id="mobileDrawer" class="mobile-drawer">
+      <button type="button" class="nav-tab-btn active" id="mNavHomeBtn" onclick="setAdminTab('home'); closeMobileMenu();">&#128196; Print Document</button>
+      <button type="button" class="nav-tab-btn" id="mNavCoverBtn" onclick="setAdminTab('cover'); closeMobileMenu();">&#127891; RUET Cover Page</button>
+      <button type="button" class="nav-tab-btn" id="mNavJobsBtn" onclick="setAdminTab('jobs'); closeMobileMenu();">&#128338; Jobs &amp; History</button>
+      <button type="button" class="nav-tab-btn hidden" id="mNavUsersBtn" onclick="setAdminTab('users'); closeMobileMenu();">&#128101; Users &amp; Dues</button>
+      <div class="mobile-drawer-footer">
+        <button class="btn-ghost hidden" id="mPauseQueueBtn" onclick="toggleQueuePause(); closeMobileMenu();">Pause Queue</button>
+        <button class="btn-ghost" style="margin-left:auto;" onclick="logout()">Sign Out</button>
+      </div>
+    </div>
 
     <div id="unauthBanner" class="hidden" style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.35);color:#bfdbfe;border-radius:12px;padding:11px 16px;font-size:13px;">
       Your account is awaiting Admin authorization — uploaded jobs will be sent to Admin for approval via Telegram before printing.
@@ -283,6 +412,16 @@
 
     <div id="queuePausedBanner" class="hidden" style="background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.4);color:#fde68a;border-radius:12px;padding:11px 16px;font-size:13px;font-weight:500;">
       Queue is currently paused by Admin — you can still upload jobs, and printing will resume shortly.
+    </div>
+
+    <div id="liveJobBanner" class="live-job-banner hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px;">
+        <span id="liveJobTitle" style="font-weight:600; color:#f8fafc;">Printing...</span>
+        <span id="liveJobEta" style="font-size:12px; color:#93c5fd;"></span>
+      </div>
+      <div class="live-job-bar-bg">
+        <div id="liveJobBarFill" class="live-job-bar-fill" style="width:10%;"></div>
+      </div>
     </div>
 
     <div id="homeSection" style="display:flex;flex-direction:column;gap:16px;">
@@ -315,11 +454,30 @@
       <div class="card">
         <div class="section-title">1. Document &amp; Live Sheet Preview</div>
         <div class="dropzone" id="dropzone" onclick="document.getElementById('file').click()">
-          <div style="font-weight: 600; font-size: 14px;">Tap or drag &amp; drop a Document</div>
-          <div class="file-meta" id="fileMeta">Supports PDF, Word, PPT, Excel, PNG, JPG (max 25 MB)</div>
-          <input id="file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.ods,.odp,.txt,.rtf,.png,.jpg,.jpeg,application/pdf,image/*" onchange="handleFileSelect()" />
+          <div style="font-weight: 600; font-size: 14px;">Tap or drag &amp; drop Document(s)</div>
+          <div class="file-meta" id="fileMeta">Supports single or multiple PDF, Word, PPT, Excel, PNG, JPG (max 25 MB)</div>
+          <input id="file" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.odt,.ods,.odp,.txt,.rtf,.png,.jpg,.jpeg,application/pdf,image/*" onchange="handleFileInputPick(this)" />
         </div>
-        
+
+        <div id="fileCartWrap" class="hidden" style="margin-top:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#94a3b8;">
+            <span id="fileCartTitle">Selected Files (Merged in order)</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-mini" onclick="triggerAddMoreFiles()">+ Add File</button>
+              <button type="button" class="btn-mini" onclick="clearFileCart()">Clear</button>
+            </div>
+          </div>
+          <div id="fileCartList" class="file-cart-list"></div>
+        </div>
+
+        <div id="imageToolsBar" class="hidden" style="display:flex; gap:6px; margin-top:8px; align-items:center; flex-wrap:wrap;">
+          <span style="font-size:11px; color:#94a3b8; margin-right:auto;">Photo Tools:</span>
+          <button type="button" class="btn-mini" onclick="rotateActiveImage(-90)">&#8630; Rotate Left</button>
+          <button type="button" class="btn-mini" onclick="rotateActiveImage(90)">&#8631; Rotate Right</button>
+          <button type="button" class="btn-mini" onclick="openCropModal()">&#9986; Crop Image</button>
+          <button type="button" class="btn-mini" id="btnResetImgEdit" onclick="resetActiveImageEdit()">Reset</button>
+        </div>
+
         <details class="more-settings" id="ruetCoverDetails" style="margin-top:10px;">
           <summary>
             <span>&#127891; RUET Lab / Assignment Cover Page</span>
@@ -366,6 +524,16 @@
             </div>
 
             <div id="rcStep1" class="hidden">
+              <div style="display:flex; gap:6px; align-items:end; margin-bottom:8px;">
+                <div style="flex:1;">
+                  <label for="rcSavedPresetSelect" style="margin-top:0;">Saved Course &amp; Teacher Presets</label>
+                  <select id="rcSavedPresetSelect" onchange="applyRuetCoursePreset(this.value)">
+                    <option value="">-- Select a saved course preset --</option>
+                  </select>
+                </div>
+                <button type="button" class="btn-mini" style="padding:8px 10px !important;" onclick="saveCurrentRuetCoursePreset()" title="Save current Course + Teacher">+ Save Preset</button>
+                <button type="button" class="btn-mini" style="padding:8px 10px !important;" onclick="deleteSelectedRuetCoursePreset()" title="Delete selected preset">&#128465;</button>
+              </div>
               <div class="row-2">
                 <div>
                   <label for="rcCoverType">Cover Type</label>
@@ -474,8 +642,8 @@
           <div>
             <label for="color">Color Mode</label>
             <select id="color" onchange="renderPreview()">
-              <option value="RGB" id="optColorRate">Color (4 BDT/p)</option>
-              <option value="Gray" id="optBwRate">Black&amp;White (3 BDT/p)</option>
+              <option value="RGB" id="optColorRate">Color</option>
+              <option value="Gray" id="optBwRate">Black &amp; White</option>
             </select>
           </div>
           <div>
@@ -513,6 +681,7 @@
           <label for="layoutPreset">ID Card / Photo Preset</label>
           <select id="layoutPreset" onchange="togglePresetBack(); renderPreview();">
             <option value="none">Normal Document / Photo</option>
+            <option value="cheat_sheet">Exam Cheat-Sheet / Formula Sheet (4-up + Auto-Trim Margins)</option>
             <option value="id_card">ID Card / NID (Front + Back on 1 Sheet)</option>
             <option value="passport">Passport Photos (Min 5 Copies)</option>
           </select>
@@ -636,6 +805,23 @@
     </div>
   </div>
 
+  <div id="cropModal" class="crop-modal-backdrop hidden">
+    <div class="crop-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <b style="font-size:14px;">Crop Photo / Screenshot</b>
+        <span style="font-size:11px; color:#94a3b8;">Drag box on image to trim toolbars or edges</span>
+      </div>
+      <div class="crop-stage" id="cropStage">
+        <canvas id="cropCanvas"></canvas>
+        <div id="cropRect" class="crop-rect hidden"></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn-secondary" style="width:auto; padding:8px 14px; font-size:12px;" onclick="closeCropModal()">Cancel</button>
+        <button type="button" class="btn-primary" style="width:auto; margin:0; padding:8px 16px; font-size:12px;" onclick="applyCropSelection()">Apply Crop</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -685,16 +871,40 @@
       resizeTimer = setTimeout(() => renderPreview(), 150);
     });
 
+    function toggleMobileMenu() {
+      const dr = document.getElementById('mobileDrawer');
+      if (dr) dr.classList.toggle('open');
+    }
+
+    function closeMobileMenu() {
+      const dr = document.getElementById('mobileDrawer');
+      if (dr) dr.classList.remove('open');
+    }
+
     function setAdminTab(tab) {
+      if (tab === 'users' && !isAdmin) tab = 'home';
       activeAdminTab = tab;
-      ['home', 'users', 'jobs'].forEach(t => {
-        const btn = document.getElementById(`nav${t.charAt(0).toUpperCase() + t.slice(1)}Btn`);
+      ['home', 'cover', 'users', 'jobs'].forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        const btn = document.getElementById(`nav${cap}Btn`);
+        const mBtn = document.getElementById(`mNav${cap}Btn`);
         if (btn) btn.classList.toggle('active', t === tab);
+        if (mBtn) mBtn.classList.toggle('active', t === tab);
       });
-      if (!isAdmin) return;
-      document.getElementById('homeSection').classList.toggle('hidden', tab !== 'home');
-      document.getElementById('adminUsersCard').classList.toggle('hidden', tab !== 'users');
-      document.getElementById('jobsHistoryCard').classList.toggle('hidden', tab !== 'jobs');
+      const showHome = (tab === 'home' || tab === 'cover');
+      document.getElementById('homeSection').classList.toggle('hidden', !showHome);
+      document.getElementById('adminUsersCard').classList.toggle('hidden', !(isAdmin && tab === 'users'));
+      document.getElementById('jobsHistoryCard').classList.toggle('hidden', tab !== 'jobs' && (isAdmin || tab !== 'home'));
+      if (tab === 'cover') {
+        const det = document.getElementById('ruetCoverDetails');
+        const chk = document.getElementById('ruetCoverEnabled');
+        if (det) det.open = true;
+        if (chk && !chk.checked) {
+          chk.checked = true;
+          toggleRuetCover();
+        }
+        if (det) det.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     }
 
     async function toggleUserAuth(uid, authorize) {
@@ -733,8 +943,8 @@
 
       const optC = document.getElementById('optColorRate');
       const optB = document.getElementById('optBwRate');
-      if (optC) optC.textContent = `Smart Color (≤5%:${rateT1Bdt} • ≤10%:${rateT2Bdt} • ≤15%:${rateT3Bdt} • >15%:${rateT4Bdt} BDT)`;
-      if (optB) optB.textContent = `Black&White (${rateBwBdt} BDT/p)`;
+      if (optC) optC.textContent = 'Color';
+      if (optB) optB.textContent = 'Black & White';
 
       const inT1 = document.getElementById('rateT1Input');
       const inT2 = document.getElementById('rateT2Input');
@@ -898,17 +1108,14 @@
       document.getElementById('dashboard').classList.remove('hidden');
       document.getElementById('userSub').textContent = `${user.email}`;
       document.getElementById('roleBadge').classList.toggle('hidden', !isAdmin);
-      document.getElementById('adminNav').classList.toggle('hidden', !isAdmin);
+      document.getElementById('navUsersBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('mNavUsersBtn').classList.toggle('hidden', !isAdmin);
       document.getElementById('unauthBanner').classList.toggle('hidden', isAuthorizedUser);
       document.getElementById('adminRatesCard').classList.toggle('hidden', !isAdmin);
       document.getElementById('pauseQueueBtn').classList.toggle('hidden', !isAdmin);
-      if (isAdmin) {
-        setAdminTab(activeAdminTab || 'home');
-      } else {
-        document.getElementById('homeSection').classList.remove('hidden');
-        document.getElementById('adminUsersCard').classList.add('hidden');
-        document.getElementById('jobsHistoryCard').classList.remove('hidden');
-      }
+      const mpBtn = document.getElementById('mPauseQueueBtn');
+      if (mpBtn) mpBtn.classList.toggle('hidden', !isAdmin);
+      setAdminTab(activeAdminTab || 'home');
       document.getElementById('lblTotalPages').textContent = isAdmin ? 'All Users Pages' : 'Your Total Pages';
       document.getElementById('lblTotalJobs').textContent = isAdmin ? 'All Print Jobs' : 'Your Print Jobs';
       document.getElementById('lblDueAmount').textContent = isAdmin ? 'Total Unpaid Dues' : 'Your Due Amount';
@@ -998,6 +1205,11 @@
       const preset = document.getElementById('layoutPreset').value;
       document.getElementById('idBackWrap').classList.toggle('hidden', preset !== 'id_card');
       document.getElementById('passportPaperWrap').classList.toggle('hidden', preset !== 'passport');
+      if (preset === 'cheat_sheet') {
+        document.getElementById('pagesPerSheet').value = '4';
+        const cm = document.getElementById('cropMargins');
+        if (cm) cm.checked = true;
+      }
     }
 
     function handleBackSelect() {
@@ -1138,7 +1350,8 @@
 
     function updateEstimate(selectedCount = null) {
       const preset = document.getElementById('layoutPreset').value;
-      const nUp = preset === 'none' ? (parseInt(document.getElementById('pagesPerSheet').value, 10) || 1) : 1;
+      const isSpecialCardPreset = (preset === 'id_card' || preset === 'passport');
+      const nUp = !isSpecialCardPreset ? (parseInt(document.getElementById('pagesPerSheet').value, 10) || 1) : 1;
       const orderLabel = document.getElementById('pageOrder').value === 'normal' ? 'First to Last' : 'Last to First';
       const ppCopies = Math.max(5, Math.min(60, parseInt(document.getElementById('passportCopies').value || '5', 10) || 5));
       const presetLabels = { id_card: 'ID Card', passport: `Passport ${ppCopies}×` };
@@ -1186,10 +1399,338 @@
       }
     }
 
+
+    let fileCart = [];
+    let addMoreFilesMode = false;
+    let originalImageFile = null;
+    let currentImageRotation = 0;
+    let excludedPagesSet = new Set();
+    let cropDragState = null;
+    const prevJobStatuses = {};
+
+    function triggerAddMoreFiles() {
+      addMoreFilesMode = true;
+      document.getElementById('file').click();
+    }
+
+    function handleFileInputPick(inputEl) {
+      const picked = Array.from(inputEl.files || []);
+      if (!picked.length) return;
+      fetchedFileOverride = null;
+      if (addMoreFilesMode && fileCart.length > 0) {
+        fileCart = [...fileCart, ...picked].slice(0, 15);
+      } else {
+        fileCart = picked.slice(0, 15);
+      }
+      addMoreFilesMode = false;
+      originalImageFile = (fileCart.length === 1 && fileCart[0].type.startsWith('image/')) ? fileCart[0] : null;
+      currentImageRotation = 0;
+      excludedPagesSet.clear();
+      renderFileCartUI();
+      handleFileSelect();
+    }
+
+    function renderFileCartUI() {
+      const wrap = document.getElementById('fileCartWrap');
+      const listEl = document.getElementById('fileCartList');
+      const imgBar = document.getElementById('imageToolsBar');
+      if (!wrap || !listEl) return;
+      if (fileCart.length <= 1 && !addMoreFilesMode) {
+        wrap.classList.toggle('hidden', fileCart.length === 0);
+      } else {
+        wrap.classList.remove('hidden');
+      }
+      document.getElementById('fileCartTitle').textContent = fileCart.length > 1
+        ? `Batch Queue (${fileCart.length} files — merged in order)`
+        : 'Selected File (Tap "+ Add File" to merge more)';
+      listEl.innerHTML = fileCart.map((f, idx) => `
+        <div class="file-cart-item">
+          <span class="file-cart-name"><b>${idx + 1}.</b> ${f.name} <small style="color:#94a3b8;">(${(f.size / 1024).toFixed(0)} KB)</small></span>
+          <div class="file-cart-actions">
+            ${fileCart.length > 1 ? `<button type="button" class="btn-mini" onclick="moveCartFile(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>&uarr;</button>` : ''}
+            ${fileCart.length > 1 ? `<button type="button" class="btn-mini" onclick="moveCartFile(${idx}, 1)" ${idx === fileCart.length - 1 ? 'disabled' : ''}>&darr;</button>` : ''}
+            ${fileCart.length > 1 ? `<button type="button" class="btn-mini" onclick="removeCartFile(${idx})">&times;</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+      const isSingleImg = (fileCart.length === 1 && fileCart[0] && fileCart[0].type.startsWith('image/'));
+      if (imgBar) imgBar.classList.toggle('hidden', !isSingleImg);
+    }
+
+    function moveCartFile(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= fileCart.length) return;
+      const tmp = fileCart[idx];
+      fileCart[idx] = fileCart[target];
+      fileCart[target] = tmp;
+      excludedPagesSet.clear();
+      renderFileCartUI();
+      handleFileSelect();
+    }
+
+    function removeCartFile(idx) {
+      fileCart.splice(idx, 1);
+      excludedPagesSet.clear();
+      renderFileCartUI();
+      handleFileSelect();
+    }
+
+    function clearFileCart() {
+      fileCart = [];
+      originalImageFile = null;
+      fetchedFileOverride = null;
+      excludedPagesSet.clear();
+      document.getElementById('file').value = '';
+      document.getElementById('fileCartWrap').classList.add('hidden');
+      document.getElementById('imageToolsBar').classList.add('hidden');
+      handleFileSelect();
+    }
+
+    async function rotateActiveImage(degDelta) {
+      if (fileCart.length !== 1 || !fileCart[0].type.startsWith('image/')) return;
+      const srcFile = fileCart[0];
+      const img = new Image();
+      const url = URL.createObjectURL(srcFile);
+      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+      URL.revokeObjectURL(url);
+      const c = document.createElement('canvas');
+      const rad = (degDelta * Math.PI) / 180;
+      if (Math.abs(degDelta) === 90) {
+        c.width = img.naturalHeight;
+        c.height = img.naturalWidth;
+      } else {
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+      }
+      const ctx = c.getContext('2d');
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.rotate(rad);
+      ctx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.94));
+      fileCart[0] = new File([blob], srcFile.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' });
+      renderFileCartUI();
+      await handleFileSelect();
+    }
+
+    async function resetActiveImageEdit() {
+      if (!originalImageFile) return;
+      fileCart = [originalImageFile];
+      renderFileCartUI();
+      await handleFileSelect();
+    }
+
+    async function openCropModal() {
+      if (fileCart.length !== 1 || !fileCart[0].type.startsWith('image/')) return;
+      const modal = document.getElementById('cropModal');
+      const canvas = document.getElementById('cropCanvas');
+      const rectEl = document.getElementById('cropRect');
+      const img = new Image();
+      const url = URL.createObjectURL(fileCart[0]);
+      await new Promise(r => { img.onload = r; img.onerror = r; img.src = url; });
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, 480 / img.naturalWidth, 340 / img.naturalHeight);
+      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
+      canvas._origImg = img;
+      canvas._scale = scale;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      cropDragState = { x: Math.round(canvas.width * 0.06), y: Math.round(canvas.height * 0.06), w: Math.round(canvas.width * 0.88), h: Math.round(canvas.height * 0.88), dragging: false };
+      updateCropRectUI();
+      rectEl.classList.remove('hidden');
+      modal.classList.remove('hidden');
+    }
+
+    function updateCropRectUI() {
+      const canvas = document.getElementById('cropCanvas');
+      const rectEl = document.getElementById('cropRect');
+      if (!cropDragState || !canvas || !rectEl) return;
+      rectEl.style.left = `${canvas.offsetLeft + cropDragState.x}px`;
+      rectEl.style.top = `${canvas.offsetTop + cropDragState.y}px`;
+      rectEl.style.width = `${cropDragState.w}px`;
+      rectEl.style.height = `${cropDragState.h}px`;
+    }
+
+    function closeCropModal() {
+      document.getElementById('cropModal').classList.add('hidden');
+    }
+
+    async function applyCropSelection() {
+      const canvas = document.getElementById('cropCanvas');
+      if (!canvas || !canvas._origImg || !cropDragState || cropDragState.w < 12 || cropDragState.h < 12) {
+        closeCropModal();
+        return;
+      }
+      const inv = 1 / (canvas._scale || 1);
+      const sx = Math.max(0, Math.round(cropDragState.x * inv));
+      const sy = Math.max(0, Math.round(cropDragState.y * inv));
+      const sw = Math.min(canvas._origImg.naturalWidth - sx, Math.round(cropDragState.w * inv));
+      const sh = Math.min(canvas._origImg.naturalHeight - sy, Math.round(cropDragState.h * inv));
+      const outC = document.createElement('canvas');
+      outC.width = sw;
+      outC.height = sh;
+      outC.getContext('2d').drawImage(canvas._origImg, sx, sy, sw, sh, 0, 0, sw, sh);
+      const blob = await new Promise(r => outC.toBlob(r, 'image/jpeg', 0.94));
+      fileCart[0] = new File([blob], fileCart[0].name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' });
+      closeCropModal();
+      renderFileCartUI();
+      await handleFileSelect();
+    }
+
+    function setupCropCanvasListeners() {
+      const canvas = document.getElementById('cropCanvas');
+      if (!canvas) return;
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        const clientX = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+        const clientY = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
+        return {
+          x: Math.max(0, Math.min(canvas.width, clientX - r.left)),
+          y: Math.max(0, Math.min(canvas.height, clientY - r.top))
+        };
+      };
+      const start = (e) => {
+        const p = getPos(e);
+        cropDragState = { startX: p.x, startY: p.y, x: p.x, y: p.y, w: 0, h: 0, dragging: true };
+        updateCropRectUI();
+      };
+      const move = (e) => {
+        if (!cropDragState || !cropDragState.dragging) return;
+        e.preventDefault();
+        const p = getPos(e);
+        cropDragState.x = Math.min(cropDragState.startX, p.x);
+        cropDragState.y = Math.min(cropDragState.startY, p.y);
+        cropDragState.w = Math.abs(p.x - cropDragState.startX);
+        cropDragState.h = Math.abs(p.y - cropDragState.startY);
+        updateCropRectUI();
+      };
+      const end = () => { if (cropDragState) cropDragState.dragging = false; };
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: true });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      window.addEventListener('touchend', end);
+    }
+    setTimeout(setupCropCanvasListeners, 500);
+
+    function togglePageInPreview(pageNum) {
+      if (!currentFileIsPdf || totalLoadedPages <= 1) return;
+      if (excludedPagesSet.has(pageNum)) excludedPagesSet.delete(pageNum);
+      else {
+        if (excludedPagesSet.size + 1 >= totalLoadedPages) return; // keep at least 1 page
+        excludedPagesSet.add(pageNum);
+      }
+      const included = [];
+      for (let p = 1; p <= totalLoadedPages; p++) {
+        if (!excludedPagesSet.has(p)) included.push(p);
+      }
+      if (excludedPagesSet.size === 0) {
+        document.getElementById('pageMode').value = 'all';
+        document.getElementById('customPagesWrap').classList.add('hidden');
+      } else {
+        document.getElementById('pageMode').value = 'custom';
+        document.getElementById('customPagesWrap').classList.remove('hidden');
+        document.getElementById('customPages').value = included.join(',');
+      }
+      renderPreview();
+    }
+
+    function loadSavedRuetCoursePresets() {
+      const sel = document.getElementById('rcSavedPresetSelect');
+      if (!sel) return;
+      try {
+        const list = JSON.parse(localStorage.getItem('ruet_course_presets') || '[]');
+        let html = '<option value="">-- Select a saved course preset --</option>';
+        list.forEach((p, idx) => {
+          html += `<option value="${idx}">${p.courseNo || 'Course'} &mdash; ${p.teacherName || p.courseTitle || ''}</option>`;
+        });
+        sel.innerHTML = html;
+      } catch (e) {}
+    }
+
+    function saveCurrentRuetCoursePreset() {
+      const courseNo = document.getElementById('rcCourseNo').value.trim();
+      const courseTitle = document.getElementById('rcCourseTitle').value.trim();
+      const coverType = document.getElementById('rcCoverType').value;
+      const teacherDept = document.getElementById('rcTeacherDept').value;
+      const teacherName = document.getElementById('rcTeacherName').value.trim();
+      const teacherDesig = document.getElementById('rcTeacherDesig').value.trim();
+      if (!courseNo && !courseTitle) {
+        alert('Enter Course No. and Course Title first.');
+        return;
+      }
+      try {
+        const list = JSON.parse(localStorage.getItem('ruet_course_presets') || '[]');
+        list.unshift({ courseNo, courseTitle, coverType, teacherDept, teacherName, teacherDesig });
+        localStorage.setItem('ruet_course_presets', JSON.stringify(list.slice(0, 20)));
+        loadSavedRuetCoursePresets();
+        document.getElementById('rcSavedPresetSelect').value = '0';
+      } catch (e) {}
+    }
+
+    function applyRuetCoursePreset(idxStr) {
+      if (idxStr === '') return;
+      try {
+        const list = JSON.parse(localStorage.getItem('ruet_course_presets') || '[]');
+        const p = list[parseInt(idxStr, 10)];
+        if (!p) return;
+        if (p.coverType) {
+          document.getElementById('rcCoverType').value = p.coverType;
+          onRuetCoverTypeChange();
+        }
+        document.getElementById('rcCourseNo').value = p.courseNo || '';
+        document.getElementById('rcCourseTitle').value = p.courseTitle || '';
+        if (p.teacherDept) document.getElementById('rcTeacherDept').value = p.teacherDept;
+        if (p.teacherName) document.getElementById('rcTeacherName').value = p.teacherName;
+        if (p.teacherDesig) document.getElementById('rcTeacherDesig').value = p.teacherDesig;
+      } catch (e) {}
+    }
+
+    function deleteSelectedRuetCoursePreset() {
+      const sel = document.getElementById('rcSavedPresetSelect');
+      if (!sel || sel.value === '') return;
+      try {
+        const list = JSON.parse(localStorage.getItem('ruet_course_presets') || '[]');
+        list.splice(parseInt(sel.value, 10), 1);
+        localStorage.setItem('ruet_course_presets', JSON.stringify(list));
+        loadSavedRuetCoursePresets();
+      } catch (e) {}
+    }
+
+    function playPrintDoneChime(jobName) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) {
+          const ctx = new Ctx();
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.13);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.13 + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.13);
+            osc.stop(ctx.currentTime + idx * 0.13 + 0.3);
+          });
+        }
+      } catch (e) {}
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('Print Ready for Pickup!', { body: `"${jobName}" has finished printing on Epson L3210.` });
+        }
+      } catch (e) {}
+    }
+
     async function handleFileSelect() {
       const fileInput = document.getElementById('file');
-      if (fileInput.files[0]) fetchedFileOverride = null;
-      const file = fileInput.files[0] || fetchedFileOverride;
+      if (!fileCart.length && fileInput.files && fileInput.files.length) {
+        fileCart = Array.from(fileInput.files).slice(0, 15);
+        renderFileCartUI();
+      }
+      const file = fetchedFileOverride || fileCart[0] || fileInput.files[0];
       const meta = document.getElementById('fileMeta');
       const box = document.getElementById('previewBox');
 
@@ -1202,9 +1743,50 @@
       detectedSheetPcts = null;
 
       if (!file) {
-        meta.textContent = 'Supports PDF, Word, PPT, Excel, PNG, JPG (max 25 MB)';
-        box.innerHTML = '<div class="preview-empty">Select or drop a Document above to preview here.</div>';
+        meta.textContent = 'Supports single or multiple PDF, Word, PPT, Excel, PNG, JPG (max 25 MB)';
+        box.innerHTML = '<div class="preview-empty">Select or drop Document(s) above to preview here.</div>';
         updateEstimate(0);
+        return;
+      }
+
+      if (!fetchedFileOverride && fileCart.length > 1) {
+        const totalKb = Math.round(fileCart.reduce((a, f) => a + f.size, 0) / 1024);
+        meta.textContent = `${fileCart.length} files selected (${totalKb} KB total)`;
+        if (!currentUser) {
+          totalLoadedPages = fileCart.length;
+          document.getElementById('previewSummary').textContent = 'Sign in to preview merged files';
+          box.innerHTML = '<div class="preview-empty">Please sign in with Google to preview merged multi-file jobs.</div>';
+          updateEstimate(fileCart.length);
+          return;
+        }
+        document.getElementById('previewSummary').textContent = 'Merging files...';
+        box.innerHTML = `<div class="preview-empty">Merging ${fileCart.length} files on server for live preview...</div>`;
+        try {
+          const idToken = await currentUser.getIdToken();
+          const form = new FormData();
+          fileCart.forEach(f => form.append('file', f));
+          form.append('paper', document.getElementById('paper').value);
+          form.append('orientation', document.getElementById('orientation').value);
+          const resp = await fetch('/api/merge-preview', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${idToken}` },
+            body: form
+          });
+          if (!resp.ok) {
+            let msg = `HTTP ${resp.status}`;
+            try { const j = await resp.json(); if (j && j.error) msg = j.error; } catch (_) {}
+            throw new Error(msg);
+          }
+          const buf = await resp.arrayBuffer();
+          currentFileIsPdf = true;
+          currentPdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+          totalLoadedPages = currentPdfDoc.numPages;
+          await renderPreview();
+        } catch (err) {
+          totalLoadedPages = fileCart.length;
+          box.innerHTML = `<div class="preview-empty">Merged preview unavailable (${err.message}), but all ${fileCart.length} files will merge when printed.</div>`;
+          updateEstimate(fileCart.length);
+        }
         return;
       }
 
@@ -1238,7 +1820,7 @@
         try {
           const idToken = await currentUser.getIdToken();
           const form = new FormData();
-          form.append('file', file);
+          filesToSend.forEach(f => form.append('file', f));
           const resp = await fetch('/api/preview-office', {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${idToken}` },
@@ -1291,6 +1873,7 @@
           sSel.value = saved.dept;
           tSel.value = saved.dept;
         }
+        loadSavedRuetCoursePresets();
         await loadRuetTeachers((tSel && tSel.value) || 'EEE', false);
       } catch (e) {}
     }
@@ -1448,7 +2031,8 @@
       const orientation = document.getElementById('orientation').value;
       const isBw = document.getElementById('color').value === 'Gray';
       const preset = document.getElementById('layoutPreset').value;
-      const nUp = preset === 'none' ? (parseInt(document.getElementById('pagesPerSheet').value, 10) || 1) : 1;
+      const isSpecialCardPreset = (preset === 'id_card' || preset === 'passport');
+      const nUp = !isSpecialCardPreset ? (parseInt(document.getElementById('pagesPerSheet').value, 10) || 1) : 1;
       const [cols, rows] = getNupGrid(nUp);
       const dims = getSheetDims(paper, orientation);
 
@@ -1462,7 +2046,7 @@
         return;
       }
 
-      if (preset !== 'none') {
+      if (preset === 'id_card' || preset === 'passport') {
         box.innerHTML = '';
         const sheet = document.createElement('div');
         sheet.className = 'sheet-frame' + (isBw ? ' bw-sim' : '');
@@ -1641,6 +2225,14 @@
         for (const pageNum of slice) {
           const cell = document.createElement('div');
           cell.className = 'sheet-cell';
+          if (currentFileIsPdf && totalLoadedPages > 1) {
+            cell.title = `Tap to exclude Page ${pageNum} from print`;
+            cell.onclick = () => togglePageInPreview(pageNum);
+            const pBadge = document.createElement('span');
+            pBadge.className = 'page-pick-badge';
+            pBadge.textContent = `P${pageNum} ✓`;
+            cell.appendChild(pBadge);
+          }
 
           if (currentFileIsPdf && currentPdfDoc) {
             const page = await currentPdfDoc.getPage(pageNum);
@@ -1725,6 +2317,8 @@
         document.getElementById('queuePausedBanner').classList.toggle('hidden', !currentQueuePaused);
         const pBtn = document.getElementById('pauseQueueBtn');
         if (pBtn) pBtn.textContent = currentQueuePaused ? 'Resume Queue' : 'Pause Queue';
+        const mpBtn = document.getElementById('mPauseQueueBtn');
+        if (mpBtn) mpBtn.textContent = currentQueuePaused ? 'Resume Queue' : 'Pause Queue';
 
         const badge = document.getElementById('espBadge');
         const wifiTag = (isAdmin && data.espOnline && data.espWifiSsid) ? ` • WiFi: ${data.espWifiSsid}` : '';
@@ -1762,6 +2356,37 @@
                 </tr>`;
               }).join('')
             : '<tr><td colspan="9" class="sub">No users yet.</td></tr>';
+        }
+
+        // Live Queue Progress Banner + Completion Chime
+        const liveBanner = document.getElementById('liveJobBanner');
+        if (liveBanner && Array.isArray(data.jobs)) {
+          for (const j of data.jobs) {
+            const prevSt = prevJobStatuses[j.id];
+            if (prevSt && (prevSt === 'printing' || prevSt === 'queued') && j.status === 'completed') {
+              playPrintDoneChime(j.name);
+            }
+            prevJobStatuses[j.id] = j.status;
+          }
+          const activeJob = data.jobs.find(j => j.status === 'printing' || j.status === 'queued' || j.status === 'awaiting_admin');
+          if (activeJob) {
+            liveBanner.classList.remove('hidden');
+            const totalP = Math.max(1, Number(activeJob.totalPages || 1));
+            const pct = activeJob.status === 'printing' ? Math.min(99, Math.max(8, Number(activeJob.progress || 10))) : 5;
+            const curP = activeJob.currentPage || Math.min(totalP, Math.floor((pct * totalP) / 100) + 1);
+            const remPages = Math.max(1, totalP - curP + 1) + (activeJob.waitingPages || 0);
+            const etaSec = remPages * 15;
+            const etaLabel = etaSec >= 60 ? `~${Math.ceil(etaSec / 60)} min left` : `~${etaSec}s left`;
+            document.getElementById('liveJobTitle').textContent = activeJob.status === 'printing'
+              ? `🖨️ Printing "${activeJob.name}" — Page ${curP} of ${totalP} (${pct}%)`
+              : (activeJob.status === 'awaiting_admin'
+                  ? `⏳ "${activeJob.name}" — Awaiting Admin Approval`
+                  : `⏳ Queued "${activeJob.name}" (${totalP} sheet${totalP > 1 ? 's' : ''})`);
+            document.getElementById('liveJobEta').textContent = activeJob.status === 'awaiting_admin' ? 'Telegram alert sent' : etaLabel;
+            document.getElementById('liveJobBarFill').style.width = `${pct}%`;
+          } else {
+            liveBanner.classList.add('hidden');
+          }
         }
 
         const tbody = document.getElementById('jobsTable');
@@ -1824,9 +2449,17 @@
 
     async function sendJob() {
       if (!currentUser) return;
-      const file = document.getElementById('file').files[0] || fetchedFileOverride;
+      const filesToSend = fetchedFileOverride
+        ? [fetchedFileOverride]
+        : (fileCart.length > 0 ? fileCart : Array.from(document.getElementById('file').files || []));
+      const file = filesToSend[0];
       const msg = document.getElementById('msg');
-      if (!file) { msg.className = 'msg-err'; msg.textContent = 'Please choose a PDF or image file.'; return; }
+      if (!file) { msg.className = 'msg-err'; msg.textContent = 'Please choose at least one document or photo.'; return; }
+      try {
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission().catch(() => {});
+        }
+      } catch (e) {}
 
       const pageMode = document.getElementById('pageMode').value;
       const customPages = document.getElementById('customPages').value.trim();
@@ -1869,7 +2502,8 @@
       }
       form.append('pagesPerSheet', document.getElementById('pagesPerSheet').value);
       form.append('copies', document.getElementById('copies').value);
-      const layoutPreset = document.getElementById('layoutPreset').value;
+      const rawPreset = document.getElementById('layoutPreset').value;
+      const layoutPreset = rawPreset === 'cheat_sheet' ? 'none' : rawPreset;
       form.append('layoutPreset', layoutPreset);
       form.append('passportMedia', document.getElementById('passportMedia').value);
       form.append('passportCopies', Math.max(5, Math.min(60, parseInt(document.getElementById('passportCopies').value || '5', 10) || 5)));
@@ -1918,7 +2552,7 @@
       const files = e.dataTransfer && e.dataTransfer.files;
       if (files && files.length > 0) {
         document.getElementById('file').files = files;
-        handleFileSelect();
+        handleFileInputPick(document.getElementById('file'));
       }
     });
 

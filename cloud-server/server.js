@@ -178,7 +178,18 @@ function startTelegramPoller() {
 
             const extraTmp = [];
             try {
-              if (OFFICE_EXTS.has(ext)) {
+              if (stagedMainFiles.length > 1) {
+    try {
+      const merged = await mergeUploadedFilesToPdf(stagedMainFiles, paper, orientation);
+      extraCleanup.push(inputPath, ...(merged.extraTemps || []));
+      if (merged.isTemp) extraCleanup.push(merged.mergedPath);
+      inputPath = merged.mergedPath;
+      ext = '.pdf';
+    } catch (mErr) {
+      cleanup();
+      return res.status(500).json({ error: mErr.message || 'Could not merge uploaded files.' });
+    }
+  } else if (OFFICE_EXTS.has(ext)) {
                 const convPdf = await convertOfficeToPdf(localPath, JOBS_DIR);
                 if (!convPdf) throw new Error('Office conversion failed');
                 extraTmp.push(localPath);
@@ -235,75 +246,6 @@ function startTelegramPoller() {
           }
 
           if (!upd.message.text) continue;
-          // A2. Direct URL printing from Telegram
-          if (!upd.message.text.trim().startsWith('/') && /https?:\/\/\S+/i.test(upd.message.text)) {
-            const rawText = upd.message.text.trim();
-            const urlMatch = rawText.match(/https?:\/\/\S+/i);
-            const targetUrl = urlMatch[0];
-            const cap = rawText.replace(targetUrl, '').toLowerCase();
-            const isGray = /\b(bw|b&w|gray|grey|mono)\b/.test(cap);
-            const usePhotocopy = /\b(photocopy|scan|xerox)\b/.test(cap);
-            const orientation = /\blandscape\b/.test(cap) ? 'landscape' : 'portrait';
-            const paper = /\ba5\b/.test(cap) ? 'A5' : (/\bletter\b/.test(cap) ? 'Letter' : 'A4');
-            const copyMatch = cap.match(/(\d+)\s*cop/);
-            const copies = copyMatch ? Math.max(1, Math.min(20, parseInt(copyMatch[1], 10) || 1)) : 1;
-            const jobId = crypto.randomBytes(6).toString('hex');
-            await telegramApi('sendMessage', { chat_id: chatId, text: `⏳ Fetching link for print...` });
-            try {
-              const fetched = await fetchPublicUrlToPrintable(targetUrl);
-              let localPath = fetched.filePath;
-              let ext = fetched.ext;
-              if (usePhotocopy) {
-                const cleanPath = path.join(JOBS_DIR, `tg_scan_${jobId}${ext}`);
-                const okClean = await applyPhotocopyFilter(localPath, ext, cleanPath);
-                if (okClean) { fs.unlink(localPath, () => {}); localPath = okClean; }
-              }
-              const pageList = await getSelectedPageList(localPath, ext, 'all', '');
-              const sheetsPerCopy = pageList.length;
-              const totalPages = sheetsPerCopy * copies;
-              let sheetColorPcts = pageList.map(() => 0);
-              if (!isGray) {
-                if (ext === '.pdf') {
-                  const pctMap = await detectPdfPageColorPcts(localPath, Math.max(...pageList, 1));
-                  sheetColorPcts = pageList.map(p => pctMap[p] || 0);
-                } else {
-                  const imgPct = await detectImageColorPct(localPath);
-                  sheetColorPcts = pageList.map(() => imgPct);
-                }
-              }
-              const sheetIsColor = sheetColorPcts.map(pct => !isGray && pct > COLOR_GRACE_PCT);
-              const colorSheets = sheetIsColor.filter(Boolean).length * copies;
-              const bwSheets = (sheetsPerCopy * copies) - colorSheets;
-              const rawCost = sheetColorPcts.reduce((sum, pct) => sum + getTierCostByColorPct(pct, isGray), 0) * copies;
-              const costBdt = Math.round(rawCost);
-              const effInk = colorSheets > 0 ? 'COLOR' : 'MONO';
-              const effColorMode = (colorSheets > 0 && bwSheets > 0) ? `Mixed (${colorSheets}C+${bwSheets}B)` : (colorSheets > 0 ? 'Color' : 'B&W');
-              const envVars = { PPD: PPD_PATH, PRINTER: 'epson_l3210', CUPS_SERVERROOT: '/etc/cups' };
-              const cupsOpts = ['-o', `PageSize=${paper}`, '-o', `media=${paper}`, '-o', `Ink=${effInk}`, '-o', 'MediaType=PLAIN_NORMAL', '-o', 'fit-to-page'];
-              if (orientation === 'landscape') cupsOpts.push('-o', 'landscape');
-              const optsStr = `PageSize=${paper} media=${paper} Ink=${effInk} MediaType=PLAIN_NORMAL fit-to-page`;
-              const rBuf = await renderEscprBuffer({ inputPath: localPath, ext, originalName: fetched.fileName, paper, cupsOpts, copies, optsStr, envVars });
-              fs.unlink(localPath, () => {});
-              if (!isValidEscpr(rBuf.finalBuf)) throw new Error('ESC/P-R conversion failed');
-              const outPath = path.join(JOBS_DIR, `${jobId}.prn`);
-              fs.writeFileSync(outPath, rBuf.finalBuf);
-              const job = {
-                id: jobId, uid: 'admin_telegram', userEmail: ADMIN_EMAIL, userName: 'Admin (Telegram)',
-                name: fetched.fileName, source: 'Telegram URL', device: 'Telegram Bot', ip: 'telegram',
-                colorMode: effColorMode, colorSheets, bwSheets, pagesPerCopy: sheetsPerCopy, pagesPerSheet: 1,
-                copies, totalPages, costBdt, paper, orientation, quality: 'PLAIN_NORMAL',
-                pageMode: 'all', customPages: '', size: rBuf.finalBuf.length,
-                chunks: [{ index: 0, filePath: outPath, size: rBuf.finalBuf.length }], currentChunk: 0,
-                status: 'queued', createdAt: new Date().toISOString(), filePath: outPath
-              };
-              jobs.push(job);
-              await saveJobToFirestore(job);
-              await telegramApi('sendMessage', { chat_id: chatId, text: `✅ Queued "${fetched.fileName}"\n📄 ${totalPages} sheet(s) • ${effColorMode} • ${costBdt} BDT` });
-            } catch (err) {
-              await telegramApi('sendMessage', { chat_id: chatId, text: `❌ Link print failed: ${err.message}` });
-            }
-            continue;
-          }
           const parts = String(upd.message.text).trim().split(/\s+/);
           const cmd = parts[0].toLowerCase().split('@')[0];
 
@@ -1659,6 +1601,51 @@ async function prependCoverToDocument(coverPdfPath, docPath, ext, outMergedPdf) 
   return r2.code === 0 && fs.existsSync(outMergedPdf) ? outMergedPdf : null;
 }
 
+async function convertAnyToPdf(filePath, ext, paper = 'A4', orientation = 'portrait') {
+  if (ext === '.pdf') return { pdfPath: filePath, isTemp: false };
+  if (OFFICE_EXTS.has(ext)) {
+    const conv = await convertOfficeToPdf(filePath, JOBS_DIR);
+    return conv ? { pdfPath: conv, isTemp: true } : null;
+  }
+  const outPdf = path.join(JOBS_DIR, `imgpdf_${crypto.randomBytes(5).toString('hex')}.pdf`);
+  const normOk = await normalizeToPaperSheet({ inputPath: filePath, ext, paper, orientation, outPdfPath: outPdf });
+  if (normOk) return { pdfPath: normOk, isTemp: true };
+  const r = await runFilter('convert', [filePath, '-auto-orient', outPdf], null);
+  return (r.code === 0 && fs.existsSync(outPdf)) ? { pdfPath: outPdf, isTemp: true } : null;
+}
+
+async function mergeUploadedFilesToPdf(fileEntries, paper = 'A4', orientation = 'portrait') {
+  const tempPdfs = [];
+  const pdfList = [];
+  try {
+    for (const entry of fileEntries) {
+      const c = await convertAnyToPdf(entry.path, entry.ext, paper, orientation);
+      if (!c || !c.pdfPath || !fs.existsSync(c.pdfPath)) {
+        throw new Error(`Could not convert "${entry.originalName}" to PDF`);
+      }
+      pdfList.push(c.pdfPath);
+      if (c.isTemp) tempPdfs.push(c.pdfPath);
+    }
+    if (pdfList.length === 1) {
+      return { mergedPath: pdfList[0], isTemp: tempPdfs.includes(pdfList[0]), extraTemps: tempPdfs.filter(p => p !== pdfList[0]) };
+    }
+    const mergedOut = path.join(JOBS_DIR, `merged_${crypto.randomBytes(6).toString('hex')}.pdf`);
+    const uRes = await runFilter('pdfunite', [...pdfList, mergedOut], null);
+    for (const tp of tempPdfs) {
+      if (fs.existsSync(tp)) fs.unlink(tp, () => {});
+    }
+    if (uRes.code !== 0 || !fs.existsSync(mergedOut)) {
+      throw new Error('Failed to merge documents with pdfunite');
+    }
+    return { mergedPath: mergedOut, isTemp: true, extraTemps: [] };
+  } catch (err) {
+    for (const tp of tempPdfs) {
+      if (fs.existsSync(tp)) fs.unlink(tp, () => {});
+    }
+    throw err;
+  }
+}
+
 async function composePresetPdf({ inputPath, ext, backPath, preset, passportCopies = 5, paper, orientation, outPdfPath }) {
   // 300 DPI page dimensions
   const dims300 = {
@@ -2237,18 +2224,37 @@ app.post('/api/ruet/cover-pdf', requireGoogleUser, express.json(), async (req, r
   }
 });
 
-app.post('/api/fetch-url', requireGoogleUser, express.json(), async (req, res) => {
-  const rawUrl = String((req.body && req.body.url) || '').trim();
-  if (!rawUrl) return res.status(400).json({ error: 'URL is required' });
+app.post('/api/merge-preview', requireGoogleUser, upload.array('file', 15), async (req, res) => {
+  const files = req.files || [];
+  if (!files.length) return res.status(400).json({ error: 'No files uploaded' });
+  const paper = ['A4', 'A5', 'Letter'].includes(req.body && req.body.paper) ? req.body.paper : 'A4';
+  const orientation = (req.body && req.body.orientation === 'landscape') ? 'landscape' : 'portrait';
+  const staged = [];
+  const cleanupAll = () => {
+    for (const s of staged) {
+      if (fs.existsSync(s.path)) fs.unlink(s.path, () => {});
+    }
+  };
   try {
-    const fetched = await fetchPublicUrlToPrintable(rawUrl);
-    const buf = fs.readFileSync(fetched.filePath);
-    fs.unlink(fetched.filePath, () => {});
-    res.setHeader('Content-Type', fetched.mime);
-    res.setHeader('X-Fetched-Filename', encodeURIComponent(fetched.fileName));
+    for (const f of files) {
+      const orig = decodeFilename(f.originalname);
+      const ext = path.extname(orig).toLowerCase() || '.pdf';
+      const p = `${f.path}${ext}`;
+      fs.renameSync(f.path, p);
+      staged.push({ path: p, ext, originalName: orig });
+    }
+    const merged = await mergeUploadedFilesToPdf(staged, paper, orientation);
+    const buf = fs.readFileSync(merged.mergedPath);
+    if (merged.isTemp && fs.existsSync(merged.mergedPath)) fs.unlink(merged.mergedPath, () => {});
+    for (const et of (merged.extraTemps || [])) {
+      if (fs.existsSync(et)) fs.unlink(et, () => {});
+    }
+    cleanupAll();
+    res.setHeader('Content-Type', 'application/pdf');
     return res.send(buf);
   } catch (err) {
-    return res.status(400).json({ error: err.message || 'Could not fetch URL' });
+    cleanupAll();
+    return res.status(500).json({ error: err.message || 'Multi-file preview failed' });
   }
 });
 
@@ -2293,18 +2299,28 @@ app.post('/api/preview-office', requireGoogleUser, upload.single('file'), async 
   }
 });
 
-app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', maxCount: 1 }, { name: 'backFile', maxCount: 1 }]), async (req, res) => {
-  const mainFile = (req.files && req.files.file && req.files.file[0]) || req.file;
+app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', maxCount: 15 }, { name: 'backFile', maxCount: 1 }]), async (req, res) => {
+  const uploadedFiles = (req.files && req.files.file) || (req.file ? [req.file] : []);
+  const mainFile = uploadedFiles[0];
   const backUpload = req.files && req.files.backFile && req.files.backFile[0];
   if (!mainFile) {
     if (backUpload && fs.existsSync(backUpload.path)) fs.unlink(backUpload.path, () => {});
     return res.status(400).json({ error: 'No file uploaded' });
   }
 
-  const originalName = decodeFilename(mainFile.originalname);
-  let ext = path.extname(originalName).toLowerCase() || '.pdf';
-  let inputPath = `${mainFile.path}${ext}`;
-  fs.renameSync(mainFile.path, inputPath);
+  const stagedMainFiles = uploadedFiles.map(f => {
+    const orig = decodeFilename(f.originalname);
+    const e = path.extname(orig).toLowerCase() || '.pdf';
+    const p = `${f.path}${e}`;
+    fs.renameSync(f.path, p);
+    return { path: p, ext: e, originalName: orig };
+  });
+
+  const originalName = stagedMainFiles.length > 1
+    ? `${stagedMainFiles[0].originalName} (+${stagedMainFiles.length - 1} more)`
+    : stagedMainFiles[0].originalName;
+  let ext = stagedMainFiles[0].ext;
+  let inputPath = stagedMainFiles[0].path;
 
   let backPath = null;
   if (backUpload) {
@@ -2313,7 +2329,7 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
     fs.renameSync(backUpload.path, backPath);
   }
 
-  const extraCleanup = [];
+  const extraCleanup = stagedMainFiles.slice(1).map(x => x.path);
   const cleanup = () => {
     if (fs.existsSync(inputPath)) fs.unlink(inputPath, () => {});
     if (backPath && fs.existsSync(backPath)) fs.unlink(backPath, () => {});
