@@ -159,7 +159,7 @@
     }
     .sheet-frame.bw-sim canvas, .sheet-frame.bw-sim img { filter: grayscale(100%); }
     .sheet-cell {
-      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+      width: 100%; height: 100%; display: flex; align-items: flex-start; justify-content: center;
       overflow: hidden; background: #fff;
     }
     .sheet-cell canvas, .sheet-cell img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
@@ -278,7 +278,7 @@
     </nav>
 
     <div id="unauthBanner" class="hidden" style="background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.35);color:#bfdbfe;border-radius:12px;padding:11px 16px;font-size:13px;">
-      Your account is awaiting Admin authorization — uploaded jobs will be sent to Admin for approval before printing.
+      Your account is awaiting Admin authorization — uploaded jobs will be sent to Admin for approval via Telegram before printing.
     </div>
 
     <div id="queuePausedBanner" class="hidden" style="background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.4);color:#fde68a;border-radius:12px;padding:11px 16px;font-size:13px;font-weight:500;">
@@ -306,7 +306,7 @@
       <div class="stat-card due-highlight">
         <div class="stat-label" id="lblDueAmount">Your Due Amount</div>
         <div class="stat-val" style="color:#fbbf24" id="statDueAmount">0 BDT</div>
-        <div class="stat-note" id="lblRateNote">Color: 3 BDT • B&amp;W: 2 BDT</div>
+        <div class="stat-note" id="lblRateNote">Color: 4 BDT • B&amp;W: 3 BDT</div>
       </div>
     </div>
 
@@ -332,7 +332,7 @@
           </summary>
           <label style="display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer; font-weight:600; color:#e2e8f0;">
             <input type="checkbox" id="ruetCoverEnabled" style="width:auto; margin:0;" onchange="toggleRuetCover()" />
-            Attach RUET Cover Page as Page 1
+            Attach RUET Cover Page as Page 1 (or generate standalone)
           </label>
 
           <div id="ruetCoverForm" class="hidden" style="margin-top:10px;">
@@ -346,11 +346,11 @@
               <div class="row-2">
                 <div>
                   <label for="rcStudentRoll">Student ID / Roll</label>
-                  <input id="rcStudentRoll" type="text" placeholder="YOUR ROLL" oninput="saveRuetProfile()" />
+                  <input id="rcStudentRoll" type="text" placeholder="2301133" oninput="saveRuetProfile()" />
                 </div>
                 <div>
                   <label for="rcStudentName">Full Name</label>
-                  <input id="rcStudentName" type="text" placeholder="YOUR NAME" oninput="saveRuetProfile()" />
+                  <input id="rcStudentName" type="text" placeholder="Firoz Ahmed" oninput="saveRuetProfile()" />
                 </div>
               </div>
               <div class="row-3">
@@ -360,11 +360,11 @@
                 </div>
                 <div>
                   <label for="rcStudentSection">Section (opt)</label>
-                  <input id="rcStudentSection" type="text" placeholder="YOUR SECTION" oninput="saveRuetProfile()" />
+                  <input id="rcStudentSection" type="text" placeholder="C" oninput="saveRuetProfile()" />
                 </div>
                 <div>
                   <label for="rcStudentGroup">Group (opt)</label>
-                  <input id="rcStudentGroup" type="text" placeholder="YOUR GROUP" oninput="saveRuetProfile()" />
+                  <input id="rcStudentGroup" type="text" placeholder="C1" oninput="saveRuetProfile()" />
                 </div>
               </div>
               <button type="button" class="btn-secondary" style="margin-top:10px; padding:7px 12px; font-size:12px;" onclick="setRuetStep(1)">Next: Course &amp; Info &rarr;</button>
@@ -375,27 +375,27 @@
                 <div>
                   <label for="rcCoverType">Cover Type</label>
                   <select id="rcCoverType" onchange="onRuetCoverTypeChange()">
-                    <option value="lab">Lab Report</option>
+                    <option value="lab">Lab Report (Experiment)</option>
                     <option value="assignment">Assignment</option>
                   </select>
                 </div>
                 <div>
                   <label for="rcExpNo" id="lblRcExpNo">Experiment No.</label>
-                  <input id="rcExpNo" type="text" placeholder="" />
+                  <input id="rcExpNo" type="text" placeholder="01" />
                 </div>
               </div>
               <div class="row-2">
                 <div>
                   <label for="rcCourseNo">Course No.</label>
-                  <input id="rcCourseNo" type="text" placeholder="COURSE CODE" />
+                  <input id="rcCourseNo" type="text" placeholder="EEE 2208" />
                 </div>
                 <div>
                   <label for="rcCourseTitle">Course Title</label>
-                  <input id="rcCourseTitle" type="text" placeholder="COURSE TITLE" />
+                  <input id="rcCourseTitle" type="text" placeholder="Electrical Machine I Sessional" />
                 </div>
               </div>
               <label for="rcExpTitle" id="lblRcExpTitle">Experiment Title</label>
-              <input id="rcExpTitle" type="text" placeholder="EXPERIMENT NAME" />
+              <input id="rcExpTitle" type="text" placeholder="Observation of Construction and operation of..." />
               <div style="display:flex; gap:8px; margin-top:10px;">
                 <button type="button" class="btn-secondary" style="flex:1; padding:7px 10px; font-size:12px;" onclick="setRuetStep(0)">&larr; Back</button>
                 <button type="button" class="btn-secondary" style="flex:1; padding:7px 10px; font-size:12px;" onclick="setRuetStep(2)">Next: Teacher &amp; Dates &rarr;</button>
@@ -410,7 +410,7 @@
                 </div>
                 <div>
                   <label for="rcTeacherSelect" style="display:flex; justify-content:space-between;">
-                    <span>Select Teacher</span>
+                    <span>Select Teacher (Live RUET)</span>
                     <a href="javascript:void(0)" onclick="loadRuetTeachers(document.getElementById('rcTeacherDept').value, true)" style="color:#60a5fa; text-decoration:none;">&#8635; Sync</a>
                   </label>
                   <select id="rcTeacherSelect" onchange="onRuetTeacherPick()"></select>
@@ -419,11 +419,11 @@
               <div class="row-2">
                 <div>
                   <label for="rcTeacherName">Teacher Name</label>
-                  <input id="rcTeacherName" type="text" placeholder="YOUR COURSE TEACHER" />
+                  <input id="rcTeacherName" type="text" placeholder="Md. Ruhul Amin Ratul" />
                 </div>
                 <div>
                   <label for="rcTeacherDesig">Designation</label>
-                  <input id="rcTeacherDesig" type="text" placeholder="TEACHERS' DESIGNATION" />
+                  <input id="rcTeacherDesig" type="text" placeholder="Assistant Professor" />
                 </div>
               </div>
               <div class="row-2">
@@ -438,7 +438,7 @@
               </div>
               <div style="display:flex; gap:8px; margin-top:10px;">
                 <button type="button" class="btn-secondary" style="width:auto; padding:8px 12px; font-size:12px;" onclick="setRuetStep(1)">&larr; Back</button>
-                <button type="button" class="btn-primary" style="flex:1; margin:0; padding:8px 12px; font-size:12px;" onclick="previewRuetCoverPage()">Apply Cover Page</button>
+                <button type="button" class="btn-primary" style="flex:1; margin:0; padding:8px 12px; font-size:12px;" onclick="previewRuetCoverPage()">Preview / Apply Cover Page</button>
               </div>
             </div>
           </div>
@@ -479,8 +479,8 @@
           <div>
             <label for="color">Color Mode</label>
             <select id="color" onchange="renderPreview()">
-              <option value="RGB" id="optColorRate">Color (3 BDT/p)</option>
-              <option value="Gray" id="optBwRate">Black&amp;White (2 BDT/p)</option>
+              <option value="RGB" id="optColorRate">Color (4 BDT/p)</option>
+              <option value="Gray" id="optBwRate">Black&amp;White (3 BDT/p)</option>
             </select>
           </div>
           <div>
@@ -518,7 +518,7 @@
           <label for="layoutPreset">ID Card / Photo Preset</label>
           <select id="layoutPreset" onchange="togglePresetBack(); renderPreview();">
             <option value="none">Normal Document / Photo</option>
-            <option value="id_card">ID Card / NID</option>
+            <option value="id_card">ID Card / NID (Front + Back on 1 Sheet)</option>
             <option value="passport">Passport Photos (Min 5 Copies)</option>
           </select>
           <div id="idBackWrap" class="hidden">
@@ -550,11 +550,11 @@
           </select>
           <label style="display:flex; align-items:center; gap:8px; margin-top:10px; cursor:pointer; font-weight:500;">
             <input type="checkbox" id="photocopyMode" style="width:auto; margin:0;" />
-            Photocopy / CamScanner Cleanup
+            Photocopy / CamScanner Cleanup (Whitens &amp; sharpens photos)
           </label>
           <label style="display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer; font-weight:500;">
             <input type="checkbox" id="cropMargins" style="width:auto; margin:0;" />
-            Trim White Margins
+            Trim White Margins (Larger text on 2-up / 4-up / 6-up slides)
           </label>
           <label for="scheduleTime" style="margin-top:10px;">Schedule Print Time (Optional &mdash; Quiet Hours)</label>
           <div style="display:flex; gap:8px; align-items:center;">
@@ -738,8 +738,8 @@
 
       const optC = document.getElementById('optColorRate');
       const optB = document.getElementById('optBwRate');
-      if (optC) optC.textContent = `Smart Color`;
-      if (optB) optB.textContent = `Black&White`;
+      if (optC) optC.textContent = `Smart Color (≤5%:${rateT1Bdt} • ≤10%:${rateT2Bdt} • ≤15%:${rateT3Bdt} • >15%:${rateT4Bdt} BDT)`;
+      if (optB) optB.textContent = `Black&White (${rateBwBdt} BDT/p)`;
 
       const inT1 = document.getElementById('rateT1Input');
       const inT2 = document.getElementById('rateT2Input');
@@ -965,6 +965,26 @@
       } catch (e) {}
     }
 
+    async function editUserDue(uid, nameOrEmail, currentDue) {
+      if (!currentUser || !isAdmin) return;
+      const raw = prompt(`Set new Due Amount (BDT) for ${nameOrEmail}:`, String(currentDue || 0));
+      if (raw === null) return;
+      const val = Math.round(Number(raw));
+      if (!Number.isFinite(val) || val < 0) {
+        alert('Please enter a valid non-negative BDT number.');
+        return;
+      }
+      try {
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch('/api/admin/set-due', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${idToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uid, dueAmountBdt: val })
+        });
+        if (res.ok) refreshStatus();
+      } catch (e) {}
+    }
+
     async function resetUserDue(uid, nameOrEmail) {
       if (!currentUser || !isAdmin) return;
       if (!confirm(`Mark ${nameOrEmail}'s due as paid and reset to 0 BDT?`)) return;
@@ -1069,7 +1089,7 @@
     function getTierCostByPct(pct, isBwMode) {
       if (isBwMode) return rateBwBdt;
       const p = Number(pct) || 0;
-      if (p <= 0.08) return rateBwBdt;
+      if (p <= 0.35) return rateBwBdt;
       if (p <= 5) return rateT1Bdt;
       if (p <= 10) return rateT2Bdt;
       if (p <= 15) return rateT3Bdt;
@@ -1743,7 +1763,7 @@
                         ? '<span class="pill" style="background:rgba(34,197,94,0.16);color:#4ade80;">Authorized</span>'
                         : '<span class="pill" style="background:rgba(245,158,11,0.16);color:#fbbf24;">Unauthorized</span>')}</td>
                   <td><span class="${due > 0 ? 'due-amount' : 'due-paid'}">${due} BDT</span></td>
-                  <td style="white-space:nowrap;">${u.role === 'admin' ? '' : `<button class="btn-ghost" style="padding:4px 9px;font-size:11px;margin-right:4px;border-color:${u.authorized ? '#f59e0b' : '#22c55e'};color:${u.authorized ? '#fbbf24' : '#4ade80'};" onclick="toggleUserAuth('${u.uid}', ${!u.authorized})">${u.authorized ? 'Revoke' : 'Authorize'}</button>`}<button class="btn-reset" onclick="resetUserDue('${u.uid}', '${safeLabel}')" ${due === 0 ? 'disabled' : ''}>Reset</button></td>
+                  <td style="white-space:nowrap;">${u.role === 'admin' ? '' : `<button class="btn-ghost" style="padding:4px 9px;font-size:11px;margin-right:4px;border-color:${u.authorized ? '#f59e0b' : '#22c55e'};color:${u.authorized ? '#fbbf24' : '#4ade80'};" onclick="toggleUserAuth('${u.uid}', ${!u.authorized})">${u.authorized ? 'Revoke' : 'Authorize'}</button>`}<button class="btn-ghost" style="padding:4px 8px;font-size:11px;margin-right:4px;" onclick="editUserDue('${u.uid}', '${safeLabel}', ${due})">Edit</button><button class="btn-reset" onclick="resetUserDue('${u.uid}', '${safeLabel}')" ${due === 0 ? 'disabled' : ''}>Reset</button></td>
                 </tr>`;
               }).join('')
             : '<tr><td colspan="9" class="sub">No users yet.</td></tr>';

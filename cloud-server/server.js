@@ -198,7 +198,7 @@ function startTelegramPoller() {
                   sheetColorPcts = pageList.map(() => imgPct);
                 }
               }
-              const sheetIsColor = sheetColorPcts.map(pct => !isGray && pct > 0.08);
+              const sheetIsColor = sheetColorPcts.map(pct => !isGray && pct > COLOR_GRACE_PCT);
               const colorSheets = sheetIsColor.filter(Boolean).length * copies;
               const bwSheets = totalPages - colorSheets;
               const effColorMode = (colorSheets > 0 && bwSheets > 0) ? `Mixed (${colorSheets}C+${bwSheets}B)` : (colorSheets > 0 ? 'Color' : 'B&W');
@@ -271,7 +271,7 @@ function startTelegramPoller() {
                   sheetColorPcts = pageList.map(() => imgPct);
                 }
               }
-              const sheetIsColor = sheetColorPcts.map(pct => !isGray && pct > 0.08);
+              const sheetIsColor = sheetColorPcts.map(pct => !isGray && pct > COLOR_GRACE_PCT);
               const colorSheets = sheetIsColor.filter(Boolean).length * copies;
               const bwSheets = (sheetsPerCopy * copies) - colorSheets;
               const rawCost = sheetColorPcts.reduce((sum, pct) => sum + getTierCostByColorPct(pct, isGray), 0) * copies;
@@ -906,14 +906,87 @@ async function getSelectedPageList(filePath, ext, pageMode, customPages) {
 }
 
 
+const COLOR_GRACE_PCT = 0.35; // Ignore tiny toolbar icons (<0.35% page area) so B&W diagrams stay B&W
+
 function getTierCostByColorPct(colorPct, isGray) {
   if (isGray) return rateBwBdt;
   const pct = Number(colorPct) || 0;
-  if (pct <= 0.08) return rateBwBdt;       // pure B&W page
-  if (pct <= 5) return rateColorT1Bdt;     // 0-5% color -> 2.5 BDT
-  if (pct <= 10) return rateColorT2Bdt;    // 6-10% color -> 3 BDT
-  if (pct <= 15) return rateColorT3Bdt;    // 10-15% color -> 4 BDT
-  return rateColorT4Bdt;                   // >15% color -> 5 BDT
+  if (pct <= COLOR_GRACE_PCT) return rateBwBdt; // pure B&W page (or tiny toolbar icon)
+  if (pct <= 5) return rateColorT1Bdt;          // 0-5% color -> 2.5 BDT
+  if (pct <= 10) return rateColorT2Bdt;         // 6-10% color -> 3 BDT
+  if (pct <= 15) return rateColorT3Bdt;         // 10-15% color -> 4 BDT
+  return rateColorT4Bdt;                        // >15% color -> 5 BDT
+}
+
+async function normalizeToPaperSheet({ inputPath, ext, paper, orientation, outPdfPath }) {
+  const dims200 = {
+    A4: [1654, 2339],
+    A5: [1165, 1654],
+    Letter: [1700, 2200]
+  };
+  let [pgW, pgH] = dims200[paper] || dims200.A4;
+  if (orientation === 'landscape') {
+    const tmp = pgW; pgW = pgH; pgH = tmp;
+  }
+  const margin = 48;
+  const boxW = pgW - margin * 2;
+  const boxH = pgH - margin * 2;
+
+  if (ext !== '.pdf') {
+    const r = await runFilter('convert', [
+      inputPath, '-auto-orient',
+      '-resize', `${boxW}x${boxH}`,
+      '-background', 'white',
+      '-gravity', 'North',
+      '-extent', `${pgW}x${pgH}`,
+      '-density', '200', '-units', 'PixelsPerInch',
+      outPdfPath
+    ], null);
+    return (r.code === 0 && fs.existsSync(outPdfPath)) ? outPdfPath : null;
+  }
+
+  try {
+    const info = await runFilter('pdfinfo', [inputPath], null);
+    const outStr = info.stdout.toString('utf8');
+    const szMatch = outStr.match(/Page\s+size:\s+([\d.]+)\s+x\s+([\d.]+)/i);
+    if (!szMatch) return null;
+    const pdfW = parseFloat(szMatch[1]) || 595;
+    const pdfH = parseFloat(szMatch[2]) || 842;
+    const pdfIsLandscape = pdfW > (pdfH * 1.05);
+    const wantLandscape = (orientation === 'landscape');
+    if (pdfIsLandscape === wantLandscape) {
+      return null;
+    }
+    const tmpDir = path.join(JOBS_DIR, `norm_${crypto.randomBytes(4).toString('hex')}`);
+    fs.mkdirSync(tmpDir, { recursive: true });
+    const prefix = path.join(tmpDir, 'p');
+    const r1 = await runFilter('pdftoppm', ['-png', '-r', '200', inputPath, prefix], null);
+    if (r1.code !== 0) {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+      return null;
+    }
+    const pages = fs.readdirSync(tmpDir).filter(f => f.endsWith('.png')).sort();
+    if (!pages.length) {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+      return null;
+    }
+    const sheets = [];
+    for (const pg of pages) {
+      const src = path.join(tmpDir, pg);
+      const dst = path.join(tmpDir, `s_${pg}`);
+      const r2 = await runFilter('convert', [
+        src, '-resize', `${boxW}x${boxH}`,
+        '-background', 'white', '-gravity', 'North', '-extent', `${pgW}x${pgH}`,
+        dst
+      ], null);
+      sheets.push(r2.code === 0 && fs.existsSync(dst) ? dst : src);
+    }
+    const r3 = await runFilter('convert', [...sheets, '-density', '200', '-units', 'PixelsPerInch', outPdfPath], null);
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+    return (r3.code === 0 && fs.existsSync(outPdfPath)) ? outPdfPath : null;
+  } catch (e) {
+    return null;
+  }
 }
 
 async function detectPdfPageColorPcts(filePath, totalPdfPages) {
@@ -944,7 +1017,7 @@ async function detectPdfPageColors(filePath, totalPdfPages) {
   const pctMap = await detectPdfPageColorPcts(filePath, totalPdfPages);
   const map = {};
   for (let p = 1; p <= totalPdfPages; p++) {
-    map[p] = (pctMap[p] || 0) > 0.08;
+    map[p] = (pctMap[p] || 0) > COLOR_GRACE_PCT;
   }
   return map;
 }
@@ -2054,6 +2127,48 @@ app.post('/api/admin/rates', requireGoogleUser, express.json(), async (req, res)
   res.json({ ok: true, rates: getCurrentRatesObj() });
 });
 
+app.post('/api/admin/set-due', requireGoogleUser, express.json(), async (req, res) => {
+  if (!req.user.isAdmin) {
+    return res.status(403).json({ error: 'Only Admin can edit user dues' });
+  }
+  const targetUid = req.body && req.body.uid;
+  const amount = Math.round(Number(req.body && req.body.dueAmountBdt));
+  if (!targetUid || !Number.isFinite(amount) || amount < 0) {
+    return res.status(400).json({ error: 'Valid uid and non-negative dueAmountBdt required' });
+  }
+  await ensureDbCacheLoaded();
+  if (memoryUserDues[targetUid]) {
+    memoryUserDues[targetUid] = { dueColorPages: 0, dueBwPages: 0 };
+  }
+  if (dbCache.users[targetUid]) {
+    dbCache.users[targetUid].dueAmountBdt = amount;
+    dbCache.users[targetUid].dueResetFlag = true;
+    if (amount === 0) {
+      dbCache.users[targetUid].dueColorPages = 0;
+      dbCache.users[targetUid].dueBwPages = 0;
+    }
+  }
+  if (db) {
+    try {
+      const updateObj = {
+        dueAmountBdt: amount,
+        dueResetFlag: true,
+        lastAdjustedAt: new Date().toISOString(),
+        lastAdjustedBy: req.user.email
+      };
+      if (amount === 0) {
+        updateObj.dueColorPages = 0;
+        updateObj.dueBwPages = 0;
+      }
+      await db.collection('users').doc(targetUid).set(updateObj, { merge: true });
+    } catch (err) {
+      return res.status(500).json({ error: `Failed to update due in Firestore: ${err.message}` });
+    }
+  }
+  console.log(`[Admin] Set due for uid=${targetUid} to ${amount} BDT by ${req.user.email}`);
+  res.json({ ok: true, dueAmountBdt: amount });
+});
+
 app.post('/api/admin/reset-due', requireGoogleUser, express.json(), async (req, res) => {
   if (!req.user.isAdmin) {
     return res.status(403).json({ error: 'Only Admin can reset user dues' });
@@ -2302,6 +2417,16 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
   let activeCustomPages = customPages;
   let activePagesPerSheet = pagesPerSheet;
 
+  if (layoutPreset === 'none' && activePagesPerSheet === 1) {
+    const normPdf = path.join(JOBS_DIR, `${jobId}_norm.pdf`);
+    const normOk = await normalizeToPaperSheet({ inputPath, ext, paper, orientation, outPdfPath: normPdf });
+    if (normOk) {
+      extraCleanup.push(inputPath, normPdf);
+      inputPath = normOk;
+      ext = '.pdf';
+    }
+  }
+
   if (layoutPreset !== 'none') {
     const composedPdf = path.join(JOBS_DIR, `${jobId}_preset.pdf`);
     extraCleanup.push(composedPdf);
@@ -2350,7 +2475,7 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
       sheetColorPcts = sheetGroupsAll.map(() => imgPct);
     }
   }
-  const sheetIsColor = sheetColorPcts.map(pct => !isGray && pct > 0.08);
+  const sheetIsColor = sheetColorPcts.map(pct => !isGray && pct > COLOR_GRACE_PCT);
 
   const colorSheetsPerCopy = sheetIsColor.filter(Boolean).length;
   const bwSheetsPerCopy = sheetIsColor.length - colorSheetsPerCopy;
@@ -2721,7 +2846,15 @@ app.post('/api/esp/job/:id/done', requireDeviceToken, express.json(), async (req
     return res.json({ ok: true, nextChunk: job.currentChunk });
   }
 
+  if (job.billed) {
+    return res.json({ ok: true, duplicate: true });
+  }
+  job.billed = true;
   job.status = ok ? 'completed' : 'failed';
+  if (ok && (job.colorSheets || 0) > 0) {
+    lastColorPrintedAt = Date.now();
+    keepaliveAlertSent = false;
+  }
   job.progress = ok ? 100 : (job.progress || 0);
   cleanupJobFiles(job);
   await updateJobStatusInFirestore(job, ok);
