@@ -1280,29 +1280,13 @@ const RUET_DEPARTMENTS = [
   { code: 'Math', slug: 'math', name: 'Mathematics' },
   { code: 'Phy', slug: 'phy', name: 'Physics' },
   { code: 'Chem', slug: 'chem', name: 'Chemistry' },
-  { code: 'Hum', slug: 'hum', name: 'Humanities' }
+  { code: 'Hum', slug: 'hum', name: 'Humanities' },
+  { code: 'IICT', slug: 'iict', name: 'Institute of Information and Communication Technology' },
+  { code: 'IEES', slug: 'iees', name: 'Institute of Energy and Environmental Studies' }
 ];
 
 const RUET_FALLBACK_TEACHERS = {
   "EEE": [
-    {
-      "name": "S M Abdur Razzak",
-      "designation": "Professor",
-      "deptCode": "EEE",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Md. Zahurul Islam Sarkar",
-      "designation": "Professor",
-      "deptCode": "EEE",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Md. Faruk Hossain",
-      "designation": "Professor",
-      "deptCode": "EEE",
-      "onLeave": false
-    },
     {
       "name": "Ajay Krishno Sarkar",
       "designation": "Professor",
@@ -1310,49 +1294,7 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Dr. Md. Shamim Anower",
-      "designation": "Professor",
-      "deptCode": "EEE",
-      "onLeave": true
-    },
-    {
-      "name": "Dr. Md. Shahidul Islam",
-      "designation": "Professor",
-      "deptCode": "EEE",
-      "onLeave": true
-    },
-    {
-      "name": "Dr. Md. Selim Hossain",
-      "designation": "Professor",
-      "deptCode": "EEE",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Md. Masud Rana",
-      "designation": "Professor",
-      "deptCode": "EEE",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Tanvir Ahmed",
-      "designation": "Professor",
-      "deptCode": "EEE",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Md. Sohel Rana",
-      "designation": "Professor",
-      "deptCode": "EEE",
-      "onLeave": false
-    },
-    {
       "name": "Dr. Abdul Khaleque",
-      "designation": "Professor",
-      "deptCode": "EEE",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Md. Samiul Habib",
       "designation": "Professor",
       "deptCode": "EEE",
       "onLeave": false
@@ -1370,7 +1312,73 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
+      "name": "Dr. Md. Faruk Hossain",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Masud Rana",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Rafiqul Islam Sheikh",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Samiul Habib",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Selim Hossain",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Shahidul Islam",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Dr. Md. Shamim Anower",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Dr. Md. Sohel Rana",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Zahurul Islam Sarkar",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Tanvir Ahmed",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
       "name": "Prof. Dr. Sumaiya Kabir",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "S M Abdur Razzak",
       "designation": "Professor",
       "deptCode": "EEE",
       "onLeave": false
@@ -1382,40 +1390,16 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Shadhon Chandra Mohonta",
-      "designation": "Assistant Professor",
-      "deptCode": "EEE",
-      "onLeave": true
-    },
-    {
-      "name": "Subarto Kumar Ghosh",
-      "designation": "Assistant Professor",
-      "deptCode": "EEE",
-      "onLeave": true
-    },
-    {
-      "name": "Md. Rashidul Islam",
-      "designation": "Assistant Professor",
-      "deptCode": "EEE",
-      "onLeave": true
-    },
-    {
-      "name": "Md. Farhamdur Reza",
-      "designation": "Assistant Professor",
-      "deptCode": "EEE",
-      "onLeave": true
-    },
-    {
-      "name": "Kusum Tara",
+      "name": "Alok Kumar Paul",
       "designation": "Assistant Professor",
       "deptCode": "EEE",
       "onLeave": false
     },
     {
-      "name": "Reefat Inum",
+      "name": "Belal Hossain",
       "designation": "Assistant Professor",
       "deptCode": "EEE",
-      "onLeave": false
+      "onLeave": true
     },
     {
       "name": "kamrun nahar shushama",
@@ -1424,31 +1408,13 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Md. Razon Chowdhury",
-      "designation": "Assistant Professor",
-      "deptCode": "EEE",
-      "onLeave": true
-    },
-    {
-      "name": "Md. Abdul Malek",
+      "name": "Kusum Tara",
       "designation": "Assistant Professor",
       "deptCode": "EEE",
       "onLeave": false
     },
     {
-      "name": "Alok Kumar Paul",
-      "designation": "Assistant Professor",
-      "deptCode": "EEE",
-      "onLeave": false
-    },
-    {
-      "name": "Md. Arafat Rahman",
-      "designation": "Assistant Professor",
-      "deptCode": "EEE",
-      "onLeave": true
-    },
-    {
-      "name": "Md. Tarek Hossein",
+      "name": "Md Firoz Mahmud",
       "designation": "Assistant Professor",
       "deptCode": "EEE",
       "onLeave": true
@@ -1460,7 +1426,127 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
+      "name": "Md Mayenul Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Abdul Malek",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
       "name": "Md. Ahasan Habib",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Arafat Rahman",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Farhamdur Reza",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Mahmudul Hasan",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Mamunur Rashid",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Nuhi-Alamin",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Rashidul Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Razon Chowdhury",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Ruhul Amin Ratul",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Sarwar Hosen",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Tarek Hossein",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Reefat Inum",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Sarjana Shabab",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Shadhon Chandra Mohonta",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Sohani Munteha Hiam",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Subarto Kumar Ghosh",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Sunjidah Hossain",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Sushanto Bosak",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Tasnim Sarker Joyeeta",
       "designation": "Assistant Professor",
       "deptCode": "EEE",
       "onLeave": false
@@ -1472,25 +1558,7 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
-      "name": "Sakib Hossen",
-      "designation": "Lecturer",
-      "deptCode": "EEE",
-      "onLeave": false
-    },
-    {
       "name": "Md. Ariful Islam",
-      "designation": "Lecturer",
-      "deptCode": "EEE",
-      "onLeave": false
-    },
-    {
-      "name": "Md. Roisul Ajom Ruku",
-      "designation": "Lecturer",
-      "deptCode": "EEE",
-      "onLeave": false
-    },
-    {
-      "name": "Md. Rakibul Islam",
       "designation": "Lecturer",
       "deptCode": "EEE",
       "onLeave": false
@@ -1502,7 +1570,13 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Zahid Hossain",
+      "name": "Md. Rakibul Islam",
+      "designation": "Lecturer",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Roisul Ajom Ruku",
       "designation": "Lecturer",
       "deptCode": "EEE",
       "onLeave": false
@@ -1514,39 +1588,21 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Md. Ruhul Amin Ratul",
-      "designation": "Assistant Professor",
+      "name": "Sakib Hossen",
+      "designation": "Lecturer",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Zahid Hossain",
+      "designation": "Lecturer",
       "deptCode": "EEE",
       "onLeave": false
     }
   ],
   "CSE": [
     {
-      "name": "Dr. Mir Md. Jahangir Kabir",
-      "designation": "Professor",
-      "deptCode": "CSE",
-      "onLeave": true
-    },
-    {
-      "name": "Dr. Md. Rabiul Islam",
-      "designation": "Professor",
-      "deptCode": "CSE",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Md. Nazrul Islam Mondal",
-      "designation": "Professor",
-      "deptCode": "CSE",
-      "onLeave": false
-    },
-    {
-      "name": "Prof. Dr. Boshir Ahmed",
-      "designation": "Professor",
-      "deptCode": "CSE",
-      "onLeave": false
-    },
-    {
-      "name": "Prof. Dr. Md. Al Mamun",
+      "name": "A H M Sarowar Sattar",
       "designation": "Professor",
       "deptCode": "CSE",
       "onLeave": true
@@ -1558,7 +1614,37 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
-      "name": "A H M Sarowar Sattar",
+      "name": "Dr. Md. Nazrul Islam Mondal",
+      "designation": "Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Rabiul Islam",
+      "designation": "Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Shahid Uz Zaman",
+      "designation": "Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Mir Md. Jahangir Kabir",
+      "designation": "Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "Prof. Dr. Boshir Ahmed",
+      "designation": "Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Prof. Dr. Md. Al Mamun",
       "designation": "Professor",
       "deptCode": "CSE",
       "onLeave": true
@@ -1576,10 +1662,28 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Mumu Aktar",
-      "designation": "Assistant Professor",
+      "name": "Dr. Md. Arafat Hossain",
+      "designation": "Associate Professor",
       "deptCode": "CSE",
       "onLeave": true
+    },
+    {
+      "name": "Rizoan Toufiq",
+      "designation": "Associate Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "Shyla Afroge",
+      "designation": "Associate Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "A. F. M. Minhazur Rahman",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": false
     },
     {
       "name": "Abu Sayeed",
@@ -1588,19 +1692,31 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
-      "name": "Sadia Zaman Mishu",
-      "designation": "Assistant Professor",
-      "deptCode": "CSE",
-      "onLeave": false
-    },
-    {
       "name": "Barshon Sen",
       "designation": "Assistant Professor",
       "deptCode": "CSE",
       "onLeave": false
     },
     {
-      "name": "Md. Azmain Yakin Srizon",
+      "name": "Biprodip Pal",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "Emrana Kabir Hashi",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Farjana Parvin",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Firoz Mahmud",
       "designation": "Assistant Professor",
       "deptCode": "CSE",
       "onLeave": true
@@ -1612,13 +1728,85 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
+      "name": "Md. Azmain Yakin Srizon",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Farhan Shakib",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Farukuzzaman Faruk",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Nasif Osman Khansur",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Sozib Hossain",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Zahirul Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Mohiuddin Ahmed",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "Mumu Aktar",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "Nahin Ul Sadad",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
       "name": "S. M. Mahedy Hasan",
       "designation": "Assistant Professor",
       "deptCode": "CSE",
       "onLeave": true
     },
     {
-      "name": "A. F. M. Minhazur Rahman",
+      "name": "Sadia Zaman Mishu",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Suhrid Shakhar Ghosh",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "Syed Tauhid Zuhori",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "Utsha Das",
       "designation": "Assistant Professor",
       "deptCode": "CSE",
       "onLeave": false
@@ -1630,13 +1818,25 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
+      "name": "Md Rakibul Haque",
+      "designation": "Lecturer",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
       "name": "Md. Fahim Faisal",
       "designation": "Lecturer",
       "deptCode": "CSE",
       "onLeave": false
     },
     {
-      "name": "Saniul Islam Anik",
+      "name": "Md. Mazharul Islam",
+      "designation": "Lecturer",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Touhidul Islam",
       "designation": "Lecturer",
       "deptCode": "CSE",
       "onLeave": false
@@ -1648,10 +1848,22 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Md. Touhidul Islam",
+      "name": "S.M. Shovan",
+      "designation": "Lecturer",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "Saniul Islam Anik",
       "designation": "Lecturer",
       "deptCode": "CSE",
       "onLeave": false
+    },
+    {
+      "name": "Tasmia Jannat",
+      "designation": "Lecturer",
+      "deptCode": "CSE",
+      "onLeave": true
     }
   ],
   "ECE": [
@@ -1662,43 +1874,7 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Tasnim Binte Shawkat",
-      "designation": "Assistant Professor",
-      "deptCode": "ECE",
-      "onLeave": true
-    },
-    {
-      "name": "Md. Abu Hanif Pramanik",
-      "designation": "Assistant Professor",
-      "deptCode": "ECE",
-      "onLeave": true
-    },
-    {
-      "name": "Md. Habibur Rahaman",
-      "designation": "Assistant Professor",
-      "deptCode": "ECE",
-      "onLeave": true
-    },
-    {
       "name": "Abdul Matin",
-      "designation": "Assistant Professor",
-      "deptCode": "ECE",
-      "onLeave": true
-    },
-    {
-      "name": "Sagor Chandro Bakchy",
-      "designation": "Assistant Professor",
-      "deptCode": "ECE",
-      "onLeave": true
-    },
-    {
-      "name": "Md. Mahabubur Rahman",
-      "designation": "Assistant Professor",
-      "deptCode": "ECE",
-      "onLeave": true
-    },
-    {
-      "name": "Milton Kumar Kundu",
       "designation": "Assistant Professor",
       "deptCode": "ECE",
       "onLeave": true
@@ -1710,13 +1886,61 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
+      "name": "Hafsa Binte Kibria",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Abu Hanif Pramanik",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Faysal Ahamed",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Habibur Rahaman",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Mahabubur Rahman",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Nahiduzzaman",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Omaer Faruq Goni",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": false
+    },
+    {
       "name": "Md. Robiul Islam",
       "designation": "Assistant Professor",
       "deptCode": "ECE",
       "onLeave": true
     },
     {
-      "name": "Hafsa Binte Kibria",
+      "name": "Milton Kumar Kundu",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": true
+    },
+    {
+      "name": "Moloy Kumar Ghosh",
       "designation": "Assistant Professor",
       "deptCode": "ECE",
       "onLeave": false
@@ -1728,10 +1952,22 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Nadim Reza",
-      "designation": "Lecturer",
+      "name": "Rakibul Hassan",
+      "designation": "Assistant Professor",
       "deptCode": "ECE",
-      "onLeave": false
+      "onLeave": true
+    },
+    {
+      "name": "Sagor Chandro Bakchy",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": true
+    },
+    {
+      "name": "Tasnim Binte Shawkat",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": true
     },
     {
       "name": "Mst. Mazeda Noor Tasnim",
@@ -1744,20 +1980,26 @@ const RUET_FALLBACK_TEACHERS = {
       "designation": "Lecturer",
       "deptCode": "ECE",
       "onLeave": false
+    },
+    {
+      "name": "Nadim Reza",
+      "designation": "Lecturer",
+      "deptCode": "ECE",
+      "onLeave": false
     }
   ],
   "ETE": [
-    {
-      "name": "Dr. Md. Kamal Hosain",
-      "designation": "Professor",
-      "deptCode": "ETE",
-      "onLeave": false
-    },
     {
       "name": "Dr Md Munjure Mowla",
       "designation": "Professor",
       "deptCode": "ETE",
       "onLeave": true
+    },
+    {
+      "name": "Dr. Md. Kamal Hosain",
+      "designation": "Professor",
+      "deptCode": "ETE",
+      "onLeave": false
     },
     {
       "name": "Dr. Mst. Fateha Samad",
@@ -1772,14 +2014,14 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
-      "name": "JANNATUL ROBAIAT MOU",
-      "designation": "Assistant Professor",
+      "name": "Dr. Md Rabiul Hasan",
+      "designation": "Associate Professor",
       "deptCode": "ETE",
       "onLeave": true
     },
     {
-      "name": "Sham Datto",
-      "designation": "Assistant Professor",
+      "name": "Dr. Tushar Kanti Roy",
+      "designation": "Associate Professor",
       "deptCode": "ETE",
       "onLeave": true
     },
@@ -1790,7 +2032,7 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
-      "name": "Md. Rakib Hossain",
+      "name": "Dr. Md. Yeakub Ali",
       "designation": "Assistant Professor",
       "deptCode": "ETE",
       "onLeave": false
@@ -1802,13 +2044,43 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
+      "name": "Hasan Sarker",
+      "designation": "Assistant Professor",
+      "deptCode": "ETE",
+      "onLeave": false
+    },
+    {
+      "name": "JANNATUL ROBAIAT MOU",
+      "designation": "Assistant Professor",
+      "deptCode": "ETE",
+      "onLeave": true
+    },
+    {
+      "name": "Md Abu Ismail Siddique",
+      "designation": "Assistant Professor",
+      "deptCode": "ETE",
+      "onLeave": false
+    },
+    {
       "name": "Md. Aslam Mollah",
       "designation": "Assistant Professor",
       "deptCode": "ETE",
       "onLeave": false
     },
     {
-      "name": "Dr. Md. Yeakub Ali",
+      "name": "Md. Rakib Hossain",
+      "designation": "Assistant Professor",
+      "deptCode": "ETE",
+      "onLeave": false
+    },
+    {
+      "name": "Sham Datto",
+      "designation": "Assistant Professor",
+      "deptCode": "ETE",
+      "onLeave": true
+    },
+    {
+      "name": "Sharaf Tasnim",
       "designation": "Assistant Professor",
       "deptCode": "ETE",
       "onLeave": false
@@ -1820,22 +2092,10 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
-      "name": "Rifa Tabassum Mim",
+      "name": "Md Tarek Hassan",
       "designation": "Lecturer",
       "deptCode": "ETE",
-      "onLeave": false
-    },
-    {
-      "name": "Rubaeat Ahammed",
-      "designation": "Lecturer",
-      "deptCode": "ETE",
-      "onLeave": false
-    },
-    {
-      "name": "Mohammed Nazmul Islam Nahin",
-      "designation": "Lecturer",
-      "deptCode": "ETE",
-      "onLeave": false
+      "onLeave": true
     },
     {
       "name": "Md. Mahmudul Hasan",
@@ -1848,71 +2108,29 @@ const RUET_FALLBACK_TEACHERS = {
       "designation": "Lecturer",
       "deptCode": "ETE",
       "onLeave": false
+    },
+    {
+      "name": "Mohammed Nazmul Islam Nahin",
+      "designation": "Lecturer",
+      "deptCode": "ETE",
+      "onLeave": false
+    },
+    {
+      "name": "Rifa Tabassum Mim",
+      "designation": "Lecturer",
+      "deptCode": "ETE",
+      "onLeave": false
+    },
+    {
+      "name": "Rubaeat Ahammed",
+      "designation": "Lecturer",
+      "deptCode": "ETE",
+      "onLeave": false
     }
   ],
   "CE": [
     {
-      "name": "Dr. Md. Niamul Bari",
-      "designation": "Professor",
-      "deptCode": "CE",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Md. Kamruzzaman",
-      "designation": "Professor",
-      "deptCode": "CE",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Md. Akhtar Hossain",
-      "designation": "Professor",
-      "deptCode": "CE",
-      "onLeave": false
-    },
-    {
-      "name": "Prof. Dr. S. M. Zahurul Islam",
-      "designation": "Professor",
-      "deptCode": "CE",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Md. Shafiqul Islam",
-      "designation": "Professor",
-      "deptCode": "CE",
-      "onLeave": false
-    },
-    {
-      "name": "Prof. Dr. Md. Robiul Awall",
-      "designation": "Professor",
-      "deptCode": "CE",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Md. Mahmud Sazzad",
-      "designation": "Professor",
-      "deptCode": "CE",
-      "onLeave": false
-    },
-    {
       "name": "Dr. Abu Sufian Md. Zia Hasan",
-      "designation": "Professor",
-      "deptCode": "CE",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. H. M. Rasel",
-      "designation": "Professor",
-      "deptCode": "CE",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Md. Abu Sayeed",
-      "designation": "Professor",
-      "deptCode": "CE",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Md. Zahanggir Alam",
       "designation": "Professor",
       "deptCode": "CE",
       "onLeave": false
@@ -1924,22 +2142,88 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Dr. Md. Mintu Miah",
-      "designation": "Assistant Professor",
+      "name": "Dr. Bulbul Ahmed",
+      "designation": "Professor",
       "deptCode": "CE",
-      "onLeave": true
+      "onLeave": false
     },
     {
-      "name": "Md Masud Rana",
-      "designation": "Assistant Professor",
+      "name": "Dr. H. M. Rasel",
+      "designation": "Professor",
       "deptCode": "CE",
-      "onLeave": true
+      "onLeave": false
     },
     {
-      "name": "Keya Roy",
-      "designation": "Assistant Professor",
+      "name": "Dr. Md. Abdul Alim",
+      "designation": "Professor",
       "deptCode": "CE",
-      "onLeave": true
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Abu Sayeed",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Akhtar Hossain",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Kamruzzaman",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Kumruzzaman",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Mahmud Sazzad",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Niamul Bari",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Shafiqul Islam",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Zahanggir Alam",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "NHM Kamrujjaman Serker",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Prof. Dr. Md. Robiul Awall",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Prof. Dr. S. M. Zahurul Islam",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
     },
     {
       "name": "Ahmed Hossain",
@@ -1948,7 +2232,13 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
-      "name": "MD. MOHAYMINUL ISLAM",
+      "name": "Atika Hossain Akhi",
+      "designation": "Assistant Professor",
+      "deptCode": "CE",
+      "onLeave": true
+    },
+    {
+      "name": "Dr. Md. Mintu Miah",
       "designation": "Assistant Professor",
       "deptCode": "CE",
       "onLeave": true
@@ -1960,10 +2250,76 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
+      "name": "Keya Roy",
+      "designation": "Assistant Professor",
+      "deptCode": "CE",
+      "onLeave": true
+    },
+    {
+      "name": "Mahmud Hasan",
+      "designation": "Assistant Professor",
+      "deptCode": "CE",
+      "onLeave": true
+    },
+    {
+      "name": "Md Masud Rana",
+      "designation": "Assistant Professor",
+      "deptCode": "CE",
+      "onLeave": true
+    },
+    {
+      "name": "MD. MOHAYMINUL ISLAM",
+      "designation": "Assistant Professor",
+      "deptCode": "CE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Rafiul Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Sohel Rana",
+      "designation": "Assistant Professor",
+      "deptCode": "CE",
+      "onLeave": true
+    },
+    {
+      "name": "Miraz Ahamed",
+      "designation": "Assistant Professor",
+      "deptCode": "CE",
+      "onLeave": true
+    },
+    {
+      "name": "Mithun Chakrabartty",
+      "designation": "Assistant Professor",
+      "deptCode": "CE",
+      "onLeave": true
+    },
+    {
+      "name": "Sumaya Tabassum",
+      "designation": "Assistant Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
       "name": "Zahidul Islam",
       "designation": "Assistant Professor",
       "deptCode": "CE",
       "onLeave": true
+    },
+    {
+      "name": "Abu Shad",
+      "designation": "Lecturer",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Atonu Saha",
+      "designation": "Lecturer",
+      "deptCode": "CE",
+      "onLeave": false
     },
     {
       "name": "Briti Ray",
@@ -1972,7 +2328,19 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Ragib Noor Srijan",
+      "name": "Md Ashraful Imran",
+      "designation": "Lecturer",
+      "deptCode": "CE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Nobinur Rahman",
+      "designation": "Lecturer",
+      "deptCode": "CE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Rumman Howlader",
       "designation": "Lecturer",
       "deptCode": "CE",
       "onLeave": false
@@ -1984,13 +2352,7 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Md. Rumman Howlader",
-      "designation": "Lecturer",
-      "deptCode": "CE",
-      "onLeave": false
-    },
-    {
-      "name": "Abu Shad",
+      "name": "Ragib Noor Srijan",
       "designation": "Lecturer",
       "deptCode": "CE",
       "onLeave": false
@@ -2000,38 +2362,14 @@ const RUET_FALLBACK_TEACHERS = {
       "designation": "Lecturer",
       "deptCode": "CE",
       "onLeave": false
-    },
-    {
-      "name": "Atonu Saha",
-      "designation": "Lecturer",
-      "deptCode": "CE",
-      "onLeave": false
     }
   ],
   "ME": [
     {
-      "name": "Dr. Md. Rokunuzzaman",
+      "name": "Dr. Barun Kumar Das",
       "designation": "Professor",
       "deptCode": "ME",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Md. Nurul Islam",
-      "designation": "Professor",
-      "deptCode": "ME",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Mohammad Shahed H K Tushar",
-      "designation": "Professor",
-      "deptCode": "ME",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Mhia Md. Zaglul Shahadat",
-      "designation": "Professor",
-      "deptCode": "ME",
-      "onLeave": false
+      "onLeave": true
     },
     {
       "name": "Dr. Md Rabiul Islam Sarker",
@@ -2040,37 +2378,7 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Dr. Shahajada Mahmudul Hasan",
-      "designation": "Professor",
-      "deptCode": "ME",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Mohammad U. H. Joardder",
-      "designation": "Professor",
-      "deptCode": "ME",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Barun Kumar Das",
-      "designation": "Professor",
-      "deptCode": "ME",
-      "onLeave": true
-    },
-    {
       "name": "Dr. Md. Abdul Kader",
-      "designation": "Professor",
-      "deptCode": "ME",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Md. Shazib Uddin",
-      "designation": "Professor",
-      "deptCode": "ME",
-      "onLeave": false
-    },
-    {
-      "name": "Md. Wahedul Islam",
       "designation": "Professor",
       "deptCode": "ME",
       "onLeave": false
@@ -2082,13 +2390,79 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
+      "name": "Dr. Md. Emdadul Hoque",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Nurul Islam",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Rokunuzzaman",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Shazib Uddin",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Mhia Md. Zaglul Shahadat",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Mohammad Rofiqul Islam",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Mohammad Shahed H K Tushar",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Mohammad U. H. Joardder",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Nirendra Nath Mustafi",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Shahajada Mahmudul Hasan",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
       "name": "Dr. Syed Mamun R Rasid",
       "designation": "Professor",
       "deptCode": "ME",
       "onLeave": false
     },
     {
-      "name": "Dr. Monjur Mourshed",
+      "name": "Md. Wahedul Islam",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Asma-Ul-Husna",
       "designation": "Associate Professor",
       "deptCode": "ME",
       "onLeave": true
@@ -2100,10 +2474,40 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
+      "name": "Dr. Monjur Mourshed",
+      "designation": "Associate Professor",
+      "deptCode": "ME",
+      "onLeave": true
+    },
+    {
+      "name": "Tasnuva Tabashhum Choudhury",
+      "designation": "Associate Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Abdul mojid parvej",
+      "designation": "Assistant Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
       "name": "Dr. Jannatul Ferdous",
       "designation": "Assistant Professor",
       "deptCode": "ME",
       "onLeave": false
+    },
+    {
+      "name": "Dr. Sumaiya Sadika Tuly",
+      "designation": "Assistant Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Durjoy Kumar Paul",
+      "designation": "Assistant Professor",
+      "deptCode": "ME",
+      "onLeave": true
     },
     {
       "name": "Md Saiful Islam",
@@ -2112,7 +2516,37 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
-      "name": "Dr. Sumaiya Sadika Tuly",
+      "name": "Md. Bakhtierkhalzi",
+      "designation": "Assistant Professor",
+      "deptCode": "ME",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Golam Kibria",
+      "designation": "Assistant Professor",
+      "deptCode": "ME",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Hasibul Hasan Himel",
+      "designation": "Assistant Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Mostafa Kamal",
+      "designation": "Assistant Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Nahid Hossan",
+      "designation": "Assistant Professor",
+      "deptCode": "ME",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Riaz Pervez",
       "designation": "Assistant Professor",
       "deptCode": "ME",
       "onLeave": false
@@ -2124,14 +2558,26 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
+      "name": "Miftahul Mobin Chowdhury Shabdik",
+      "designation": "Assistant Professor",
+      "deptCode": "ME",
+      "onLeave": true
+    },
+    {
+      "name": "Mim Mashrur Ahmed",
+      "designation": "Assistant Professor",
+      "deptCode": "ME",
+      "onLeave": true
+    },
+    {
       "name": "Pronob Das",
       "designation": "Assistant Professor",
       "deptCode": "ME",
       "onLeave": true
     },
     {
-      "name": "SHAH MOHAMMED TAKRIM",
-      "designation": "Lecturer",
+      "name": "Raihan Karal",
+      "designation": "Assistant Professor",
       "deptCode": "ME",
       "onLeave": false
     },
@@ -2148,7 +2594,19 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Md. Rasel Ahmed",
+      "name": "FAZLUR RASHID",
+      "designation": "Lecturer",
+      "deptCode": "ME",
+      "onLeave": true
+    },
+    {
+      "name": "Kazi Sumaya Islam Payel",
+      "designation": "Lecturer",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "MD. AL-AMIN",
       "designation": "Lecturer",
       "deptCode": "ME",
       "onLeave": false
@@ -2160,7 +2618,7 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Md. Tanjeeb Hossen Akash",
+      "name": "Md. Rasel Ahmed",
       "designation": "Lecturer",
       "deptCode": "ME",
       "onLeave": false
@@ -2172,19 +2630,25 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
+      "name": "Md. Tanjeeb Hossen Akash",
+      "designation": "Lecturer",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
       "name": "Mohammad Raihan",
       "designation": "Lecturer",
       "deptCode": "ME",
       "onLeave": false
     },
     {
-      "name": "Kazi Sumaya Islam Payel",
+      "name": "Oishwarjya Ferdous",
       "designation": "Lecturer",
       "deptCode": "ME",
-      "onLeave": false
+      "onLeave": true
     },
     {
-      "name": "MD. AL-AMIN",
+      "name": "SHAH MOHAMMED TAKRIM",
       "designation": "Lecturer",
       "deptCode": "ME",
       "onLeave": false
@@ -2198,13 +2662,13 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Dr. Shahed Mahmud",
+      "name": "Dr. Md. Mohibul Islam",
       "designation": "Professor",
       "deptCode": "IPE",
       "onLeave": false
     },
     {
-      "name": "Dr. Md. Mohibul Islam",
+      "name": "Dr. Md. Mosharraf Hossain",
       "designation": "Professor",
       "deptCode": "IPE",
       "onLeave": false
@@ -2212,6 +2676,24 @@ const RUET_FALLBACK_TEACHERS = {
     {
       "name": "Dr. Md. Sanowar Hossain",
       "designation": "Professor",
+      "deptCode": "IPE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Shahed Mahmud",
+      "designation": "Professor",
+      "deptCode": "IPE",
+      "onLeave": false
+    },
+    {
+      "name": "Khairun Nahar",
+      "designation": "Associate Professor",
+      "deptCode": "IPE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Ariful Islam",
+      "designation": "Associate Professor",
       "deptCode": "IPE",
       "onLeave": false
     },
@@ -2228,6 +2710,12 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
+      "name": "Md. Ariful Haque",
+      "designation": "Assistant Professor",
+      "deptCode": "IPE",
+      "onLeave": false
+    },
+    {
       "name": "Md. Rakibul Islam",
       "designation": "Assistant Professor",
       "deptCode": "IPE",
@@ -2240,13 +2728,13 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Md. Zahidul Islam",
+      "name": "Md. Sazol Ahmmed",
       "designation": "Assistant Professor",
       "deptCode": "IPE",
       "onLeave": true
     },
     {
-      "name": "Md. Sazol Ahmmed",
+      "name": "Md. Zahidul Islam",
       "designation": "Assistant Professor",
       "deptCode": "IPE",
       "onLeave": true
@@ -2258,10 +2746,10 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
-      "name": "Md. Limonur Rahman Lingkon",
-      "designation": "Lecturer",
+      "name": "Toukir Ahmed",
+      "designation": "Assistant Professor",
       "deptCode": "IPE",
-      "onLeave": false
+      "onLeave": true
     },
     {
       "name": "Jannatul Ferdous Mim",
@@ -2270,7 +2758,19 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
+      "name": "Md. Limonur Rahman Lingkon",
+      "designation": "Lecturer",
+      "deptCode": "IPE",
+      "onLeave": false
+    },
+    {
       "name": "Md. Mushiur Rahman",
+      "designation": "Lecturer",
+      "deptCode": "IPE",
+      "onLeave": false
+    },
+    {
+      "name": "MOMINUL ISLAM",
       "designation": "Lecturer",
       "deptCode": "IPE",
       "onLeave": false
@@ -2286,23 +2786,41 @@ const RUET_FALLBACK_TEACHERS = {
       "designation": "Lecturer",
       "deptCode": "IPE",
       "onLeave": false
-    },
-    {
-      "name": "MOMINUL ISLAM",
-      "designation": "Lecturer",
-      "deptCode": "IPE",
-      "onLeave": false
     }
   ],
   "MSE": [
     {
-      "name": "Umme Salma Mst. Mahmuda",
+      "name": "Asrafuzzaman",
       "designation": "Assistant Professor",
       "deptCode": "MSE",
       "onLeave": true
     },
     {
+      "name": "Ayeman Mazdi Nahin",
+      "designation": "Assistant Professor",
+      "deptCode": "MSE",
+      "onLeave": true
+    },
+    {
+      "name": "Dr. Md. Aminul Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "MSE",
+      "onLeave": false
+    },
+    {
+      "name": "Maliha Rahman",
+      "designation": "Assistant Professor",
+      "deptCode": "MSE",
+      "onLeave": false
+    },
+    {
       "name": "Md. Anisul Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "MSE",
+      "onLeave": true
+    },
+    {
+      "name": "Moumita Tasnim Meem",
       "designation": "Assistant Professor",
       "deptCode": "MSE",
       "onLeave": true
@@ -2314,43 +2832,19 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Ayeman Mazdi Nahin",
+      "name": "S. M. Nasim Rokon",
       "designation": "Assistant Professor",
       "deptCode": "MSE",
       "onLeave": true
     },
     {
-      "name": "Maliha Rahman",
+      "name": "Umme Salma Mst. Mahmuda",
       "designation": "Assistant Professor",
       "deptCode": "MSE",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Md. Aminul Islam",
-      "designation": "Assistant Professor",
-      "deptCode": "MSE",
-      "onLeave": false
+      "onLeave": true
     },
     {
       "name": "Abdullah-Al-Mazed Khan",
-      "designation": "Lecturer",
-      "deptCode": "MSE",
-      "onLeave": false
-    },
-    {
-      "name": "Ratul Islam Antor",
-      "designation": "Lecturer",
-      "deptCode": "MSE",
-      "onLeave": false
-    },
-    {
-      "name": "Md. Rafsan Jani Rudro",
-      "designation": "Lecturer",
-      "deptCode": "MSE",
-      "onLeave": false
-    },
-    {
-      "name": "Md. Al-Riad Tonmoy",
       "designation": "Lecturer",
       "deptCode": "MSE",
       "onLeave": false
@@ -2362,22 +2856,22 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Asrafuzzaman",
-      "designation": "Assistant Professor",
+      "name": "Md. Al-Riad Tonmoy",
+      "designation": "Lecturer",
       "deptCode": "MSE",
-      "onLeave": true
+      "onLeave": false
     },
     {
-      "name": "S. M. Nasim Rokon",
-      "designation": "Assistant Professor",
+      "name": "Md. Rafsan Jani Rudro",
+      "designation": "Lecturer",
       "deptCode": "MSE",
-      "onLeave": true
+      "onLeave": false
     },
     {
-      "name": "Moumita Tasnim Meem",
-      "designation": "Assistant Professor",
+      "name": "Ratul Islam Antor",
+      "designation": "Lecturer",
       "deptCode": "MSE",
-      "onLeave": true
+      "onLeave": false
     }
   ],
   "MTE": [
@@ -2388,19 +2882,43 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
-      "name": "Md. Firoj Ali",
-      "designation": "Associate Professor",
-      "deptCode": "MTE",
-      "onLeave": false
-    },
-    {
       "name": "Dr. Zinat Tasneem",
       "designation": "Associate Professor",
       "deptCode": "MTE",
       "onLeave": false
     },
     {
+      "name": "Md. Firoj Ali",
+      "designation": "Associate Professor",
+      "deptCode": "MTE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Dip Kumar Saha",
+      "designation": "Assistant Professor",
+      "deptCode": "MTE",
+      "onLeave": false
+    },
+    {
       "name": "Md Manirul Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "MTE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Faisal Rahman Badal",
+      "designation": "Assistant Professor",
+      "deptCode": "MTE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Hafiz Ahamed",
+      "designation": "Assistant Professor",
+      "deptCode": "MTE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Mehedi Hasan",
       "designation": "Assistant Professor",
       "deptCode": "MTE",
       "onLeave": true
@@ -2412,8 +2930,32 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Dr. Dip Kumar Saha",
+      "name": "Prangon Das",
       "designation": "Assistant Professor",
+      "deptCode": "MTE",
+      "onLeave": false
+    },
+    {
+      "name": "Sarafat Hussain Abhi",
+      "designation": "Assistant Professor",
+      "deptCode": "MTE",
+      "onLeave": false
+    },
+    {
+      "name": "Subrata Kumar Sarker",
+      "designation": "Assistant Professor",
+      "deptCode": "MTE",
+      "onLeave": false
+    },
+    {
+      "name": "Sumaya Ishrat Moyeen",
+      "designation": "Assistant Professor",
+      "deptCode": "MTE",
+      "onLeave": false
+    },
+    {
+      "name": "Md Zunaid Hossen",
+      "designation": "Lecturer",
       "deptCode": "MTE",
       "onLeave": false
     },
@@ -2422,15 +2964,21 @@ const RUET_FALLBACK_TEACHERS = {
       "designation": "Lecturer",
       "deptCode": "MTE",
       "onLeave": false
+    },
+    {
+      "name": "Md. Sakib Hassan Chowdhury",
+      "designation": "Lecturer",
+      "deptCode": "MTE",
+      "onLeave": false
+    },
+    {
+      "name": "Safwat Mukarrama Choudhury",
+      "designation": "Lecturer",
+      "deptCode": "MTE",
+      "onLeave": false
     }
   ],
   "CME": [
-    {
-      "name": "Professor Dr. Md. Shamimur Rahman",
-      "designation": "Professor",
-      "deptCode": "CME",
-      "onLeave": false
-    },
     {
       "name": "Dr. Md. Abdullah Al Mahmood",
       "designation": "Professor",
@@ -2444,13 +2992,31 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Mst. Sharmin Mostari",
+      "name": "Professor Dr. Md. Shamimur Rahman",
+      "designation": "Professor",
+      "deptCode": "CME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Rahat Al Hassan",
+      "designation": "Associate Professor",
+      "deptCode": "CME",
+      "onLeave": false
+    },
+    {
+      "name": "Aungkan sen",
       "designation": "Assistant Professor",
       "deptCode": "CME",
       "onLeave": true
     },
     {
-      "name": "Aungkan sen",
+      "name": "Hasnat Jahan Sumona",
+      "designation": "Assistant Professor",
+      "deptCode": "CME",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Abdul Kaiyum",
       "designation": "Assistant Professor",
       "deptCode": "CME",
       "onLeave": true
@@ -2462,7 +3028,13 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
-      "name": "Md. Abdul Kaiyum",
+      "name": "Md. Jahidul Haque",
+      "designation": "Assistant Professor",
+      "deptCode": "CME",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Khairul Islam",
       "designation": "Assistant Professor",
       "deptCode": "CME",
       "onLeave": true
@@ -2480,19 +3052,25 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Md. Sidratul Montaha Hossain",
-      "designation": "Lecturer",
+      "name": "Mst. Sharmin Mostari",
+      "designation": "Assistant Professor",
+      "deptCode": "CME",
+      "onLeave": true
+    },
+    {
+      "name": "Shamima Akhter Urmi",
+      "designation": "Assistant Professor",
       "deptCode": "CME",
       "onLeave": false
     },
     {
-      "name": "Shah Sadia Rahman Joya",
-      "designation": "Lecturer",
+      "name": "Tasmia Zaman",
+      "designation": "Assistant Professor",
       "deptCode": "CME",
-      "onLeave": false
+      "onLeave": true
     },
     {
-      "name": "Redwanul Haque",
+      "name": "Md. Estabrak Ahammod Sakib",
       "designation": "Lecturer",
       "deptCode": "CME",
       "onLeave": false
@@ -2504,7 +3082,19 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Md. Estabrak Ahammod Sakib",
+      "name": "Md. Sidratul Montaha Hossain",
+      "designation": "Lecturer",
+      "deptCode": "CME",
+      "onLeave": false
+    },
+    {
+      "name": "Redwanul Haque",
+      "designation": "Lecturer",
+      "deptCode": "CME",
+      "onLeave": false
+    },
+    {
+      "name": "Shah Sadia Rahman Joya",
       "designation": "Lecturer",
       "deptCode": "CME",
       "onLeave": false
@@ -2512,13 +3102,31 @@ const RUET_FALLBACK_TEACHERS = {
   ],
   "ChE": [
     {
+      "name": "Dr. Mohammad Nurur Rahman",
+      "designation": "Associate Professor",
+      "deptCode": "ChE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Sajjad Hossain",
+      "designation": "Assistant Professor",
+      "deptCode": "ChE",
+      "onLeave": false
+    },
+    {
       "name": "Sadia Sattar",
       "designation": "Assistant Professor",
       "deptCode": "ChE",
       "onLeave": true
     },
     {
-      "name": "Dr. Md. Sajjad Hossain",
+      "name": "Safat Anam",
+      "designation": "Assistant Professor",
+      "deptCode": "ChE",
+      "onLeave": false
+    },
+    {
+      "name": "Sajib Dey",
       "designation": "Assistant Professor",
       "deptCode": "ChE",
       "onLeave": false
@@ -2530,7 +3138,7 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "RUNA AFROZ RINTU",
+      "name": "Md Tariful Islam",
       "designation": "Lecturer",
       "deptCode": "ChE",
       "onLeave": false
@@ -2548,7 +3156,7 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Md Tariful Islam",
+      "name": "RUNA AFROZ RINTU",
       "designation": "Lecturer",
       "deptCode": "ChE",
       "onLeave": false
@@ -2568,7 +3176,7 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "MD. LUTFOR RAHMAN",
+      "name": "Ashadul Islam",
       "designation": "Assistant Professor",
       "deptCode": "BECM",
       "onLeave": true
@@ -2586,13 +3194,49 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Ashadul Islam",
+      "name": "MD. LUTFOR RAHMAN",
       "designation": "Assistant Professor",
       "deptCode": "BECM",
       "onLeave": true
     },
     {
+      "name": "Md. Nur Alam Riad",
+      "designation": "Assistant Professor",
+      "deptCode": "BECM",
+      "onLeave": false
+    },
+    {
+      "name": "Mehedi Hasan",
+      "designation": "Assistant Professor",
+      "deptCode": "BECM",
+      "onLeave": false
+    },
+    {
+      "name": "RAKIBUL HASAN",
+      "designation": "Assistant Professor",
+      "deptCode": "BECM",
+      "onLeave": false
+    },
+    {
+      "name": "Shayla Sharmin",
+      "designation": "Assistant Professor",
+      "deptCode": "BECM",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Jubaer Hossain",
+      "designation": "Lecturer",
+      "deptCode": "BECM",
+      "onLeave": false
+    },
+    {
       "name": "MD. Mehedi Hassan Galib",
+      "designation": "Lecturer",
+      "deptCode": "BECM",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Mustakim",
       "designation": "Lecturer",
       "deptCode": "BECM",
       "onLeave": false
@@ -2604,19 +3248,19 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Md. Jubaer Hossain",
+      "name": "Showaib Ahmed Chowdhury",
       "designation": "Lecturer",
       "deptCode": "BECM",
-      "onLeave": false
-    },
-    {
-      "name": "Md. Mustakim",
-      "designation": "Lecturer",
-      "deptCode": "BECM",
-      "onLeave": false
+      "onLeave": true
     }
   ],
   "URP": [
+    {
+      "name": "Dr. Md. Abdul Wakil",
+      "designation": "Professor",
+      "deptCode": "URP",
+      "onLeave": false
+    },
     {
       "name": "Dr. Md. Mostafizur Rahman",
       "designation": "Professor",
@@ -2630,28 +3274,16 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Dr. Md. Abdul Wakil",
-      "designation": "Professor",
-      "deptCode": "URP",
-      "onLeave": false
-    },
-    {
-      "name": "Md. Sakib Zubayer",
-      "designation": "Assistant Professor",
-      "deptCode": "URP",
-      "onLeave": false
-    },
-    {
       "name": "Anutosh Das",
       "designation": "Assistant Professor",
       "deptCode": "URP",
       "onLeave": true
     },
     {
-      "name": "Nazia Hossain",
+      "name": "Dulal Sarker",
       "designation": "Assistant Professor",
       "deptCode": "URP",
-      "onLeave": true
+      "onLeave": false
     },
     {
       "name": "Faria Afrin Zinia",
@@ -2660,7 +3292,55 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
-      "name": "MD. NAIMUR RAHMAN",
+      "name": "Jahid Hasan",
+      "designation": "Assistant Professor",
+      "deptCode": "URP",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Sakib Zubayer",
+      "designation": "Assistant Professor",
+      "deptCode": "URP",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Shakil Ar Salan",
+      "designation": "Assistant Professor",
+      "deptCode": "URP",
+      "onLeave": false
+    },
+    {
+      "name": "Muhaiminul Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "URP",
+      "onLeave": true
+    },
+    {
+      "name": "Muhammad Waresul Hassan Nipun",
+      "designation": "Assistant Professor",
+      "deptCode": "URP",
+      "onLeave": false
+    },
+    {
+      "name": "Nazia Hossain",
+      "designation": "Assistant Professor",
+      "deptCode": "URP",
+      "onLeave": true
+    },
+    {
+      "name": "Sumita Roy",
+      "designation": "Assistant Professor",
+      "deptCode": "URP",
+      "onLeave": false
+    },
+    {
+      "name": "HOSSAIN MOHIUDDIN",
+      "designation": "Lecturer",
+      "deptCode": "URP",
+      "onLeave": true
+    },
+    {
+      "name": "Junaid Imam Adib",
       "designation": "Lecturer",
       "deptCode": "URP",
       "onLeave": false
@@ -2672,13 +3352,13 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Yeasin Ahmead",
+      "name": "MD. NAIMUR RAHMAN",
       "designation": "Lecturer",
       "deptCode": "URP",
       "onLeave": false
     },
     {
-      "name": "Junaid Imam Adib",
+      "name": "Yeasin Ahmead",
       "designation": "Lecturer",
       "deptCode": "URP",
       "onLeave": false
@@ -2686,7 +3366,19 @@ const RUET_FALLBACK_TEACHERS = {
   ],
   "Arch": [
     {
-      "name": "Z H M Monjur Murshed",
+      "name": "Md. Asaduzzaman",
+      "designation": "Associate Professor",
+      "deptCode": "Arch",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Sabbir Ahsan",
+      "designation": "Associate Professor",
+      "deptCode": "Arch",
+      "onLeave": false
+    },
+    {
+      "name": "Farjana Jesmin",
       "designation": "Assistant Professor",
       "deptCode": "Arch",
       "onLeave": false
@@ -2694,6 +3386,60 @@ const RUET_FALLBACK_TEACHERS = {
     {
       "name": "Md Samiul Sabbir Islam",
       "designation": "Assistant Professor",
+      "deptCode": "Arch",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Nazmul Hoda",
+      "designation": "Assistant Professor",
+      "deptCode": "Arch",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Rafsun Jany",
+      "designation": "Assistant Professor",
+      "deptCode": "Arch",
+      "onLeave": true
+    },
+    {
+      "name": "Nadia Monzur",
+      "designation": "Assistant Professor",
+      "deptCode": "Arch",
+      "onLeave": true
+    },
+    {
+      "name": "Sheikh Hameem",
+      "designation": "Assistant Professor",
+      "deptCode": "Arch",
+      "onLeave": false
+    },
+    {
+      "name": "Tamanna Sultana Swarna",
+      "designation": "Assistant Professor",
+      "deptCode": "Arch",
+      "onLeave": true
+    },
+    {
+      "name": "Z H M Monjur Murshed",
+      "designation": "Assistant Professor",
+      "deptCode": "Arch",
+      "onLeave": false
+    },
+    {
+      "name": "Ashiqur Rahman Turjo",
+      "designation": "Lecturer",
+      "deptCode": "Arch",
+      "onLeave": false
+    },
+    {
+      "name": "Farah Jamal",
+      "designation": "Lecturer",
+      "deptCode": "Arch",
+      "onLeave": false
+    },
+    {
+      "name": "Md Rafsan Zaman",
+      "designation": "Lecturer",
       "deptCode": "Arch",
       "onLeave": false
     },
@@ -2716,19 +3462,13 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
+      "name": "Nazia Afrin Trina",
+      "designation": "Lecturer",
+      "deptCode": "Arch",
+      "onLeave": true
+    },
+    {
       "name": "Prianka Das",
-      "designation": "Lecturer",
-      "deptCode": "Arch",
-      "onLeave": false
-    },
-    {
-      "name": "Ashiqur Rahman Turjo",
-      "designation": "Lecturer",
-      "deptCode": "Arch",
-      "onLeave": false
-    },
-    {
-      "name": "Farah Jamal",
       "designation": "Lecturer",
       "deptCode": "Arch",
       "onLeave": false
@@ -2738,23 +3478,11 @@ const RUET_FALLBACK_TEACHERS = {
       "designation": "Lecturer",
       "deptCode": "Arch",
       "onLeave": false
-    },
-    {
-      "name": "Md Rafsan Zaman",
-      "designation": "Lecturer",
-      "deptCode": "Arch",
-      "onLeave": false
     }
   ],
   "Math": [
     {
-      "name": "Dr. Mohammad Kamrul Hasan",
-      "designation": "Professor",
-      "deptCode": "Math",
-      "onLeave": false
-    },
-    {
-      "name": "Dr. Md. Saifur Rahman",
+      "name": "Dr. Ismot Ara Yeasmin",
       "designation": "Professor",
       "deptCode": "Math",
       "onLeave": false
@@ -2766,25 +3494,55 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
+      "name": "Dr. Md. Bellal Hossain",
+      "designation": "Professor",
+      "deptCode": "Math",
+      "onLeave": false
+    },
+    {
       "name": "Dr. Md. Helal Uddin Molla",
       "designation": "Professor",
       "deptCode": "Math",
       "onLeave": false
     },
     {
-      "name": "Dr. Ismot Ara Yeasmin",
+      "name": "Dr. Md. Saifur Rahman",
       "designation": "Professor",
       "deptCode": "Math",
       "onLeave": false
     },
     {
-      "name": "Md. Nazmul Sharif",
-      "designation": "Assistant Professor",
+      "name": "Dr. Md. Shamsul Alam",
+      "designation": "Professor",
       "deptCode": "Math",
       "onLeave": false
     },
     {
-      "name": "Mst. Rupale Khatun",
+      "name": "Dr. Mohammad Kamrul Hasan",
+      "designation": "Professor",
+      "deptCode": "Math",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Abdul Alim",
+      "designation": "Assistant Professor",
+      "deptCode": "Math",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Abdur Razzak",
+      "designation": "Assistant Professor",
+      "deptCode": "Math",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Dalim Haque",
+      "designation": "Assistant Professor",
+      "deptCode": "Math",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Nazmul Sharif",
       "designation": "Assistant Professor",
       "deptCode": "Math",
       "onLeave": false
@@ -2796,20 +3554,14 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Tamanna Tasnim Prova",
+      "name": "Mst. Rupale Khatun",
       "designation": "Assistant Professor",
       "deptCode": "Math",
       "onLeave": false
     },
     {
-      "name": "Md. Dalim Haque",
+      "name": "Tamanna Tasnim Prova",
       "designation": "Assistant Professor",
-      "deptCode": "Math",
-      "onLeave": true
-    },
-    {
-      "name": "MOMINUL ISLAM",
-      "designation": "Lecturer",
       "deptCode": "Math",
       "onLeave": false
     },
@@ -2818,11 +3570,17 @@ const RUET_FALLBACK_TEACHERS = {
       "designation": "Lecturer",
       "deptCode": "Math",
       "onLeave": false
+    },
+    {
+      "name": "MOMINUL ISLAM",
+      "designation": "Lecturer",
+      "deptCode": "Math",
+      "onLeave": false
     }
   ],
   "Phy": [
     {
-      "name": "Dr. Md. Nuruzzaman",
+      "name": "Dr. Md. Abdul Kader Zilani",
       "designation": "Professor",
       "deptCode": "Phy",
       "onLeave": false
@@ -2834,10 +3592,52 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
+      "name": "Dr. Md. Nuruzzaman",
+      "designation": "Professor",
+      "deptCode": "Phy",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Sazzad Hossain",
+      "designation": "Professor",
+      "deptCode": "Phy",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Abdul Hadi Shah",
+      "designation": "Associate Professor",
+      "deptCode": "Phy",
+      "onLeave": false
+    },
+    {
+      "name": "Al Momin Md. Tanveer Karim",
+      "designation": "Assistant Professor",
+      "deptCode": "Phy",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Abdullah-Al-Mamun",
+      "designation": "Assistant Professor",
+      "deptCode": "Phy",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Ariful Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "Phy",
+      "onLeave": true
+    },
+    {
       "name": "Md. Jubair",
       "designation": "Assistant Professor",
       "deptCode": "Phy",
       "onLeave": false
+    },
+    {
+      "name": "Md. Rahat Ali",
+      "designation": "Assistant Professor",
+      "deptCode": "Phy",
+      "onLeave": true
     },
     {
       "name": "Md. Sarwar Pervez",
@@ -2854,7 +3654,25 @@ const RUET_FALLBACK_TEACHERS = {
   ],
   "Chem": [
     {
+      "name": "Dr. Md. Abbas Ali",
+      "designation": "Professor",
+      "deptCode": "Chem",
+      "onLeave": false
+    },
+    {
       "name": "Dr. Md. Al-Amin-Al-Azadul Islam",
+      "designation": "Professor",
+      "deptCode": "Chem",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Anwar Hossain",
+      "designation": "Professor",
+      "deptCode": "Chem",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Ashraful Alam",
       "designation": "Professor",
       "deptCode": "Chem",
       "onLeave": false
@@ -2872,8 +3690,8 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Dr. Md. Anwar Hossain",
-      "designation": "Professor",
+      "name": "Dr. Jewel Hossen",
+      "designation": "Associate Professor",
       "deptCode": "Chem",
       "onLeave": false
     },
@@ -2884,8 +3702,8 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Dr. Jewel Hossen",
-      "designation": "Associate Professor",
+      "name": "Aktarun Nahar",
+      "designation": "Assistant Professor",
       "deptCode": "Chem",
       "onLeave": false
     },
@@ -2896,8 +3714,14 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
-      "name": "Omeo Kumar Ghosh",
-      "designation": "Lecturer",
+      "name": "Siddhartha Sankar Saha",
+      "designation": "Assistant Professor",
+      "deptCode": "Chem",
+      "onLeave": false
+    },
+    {
+      "name": "Sultana Razia",
+      "designation": "Assistant Professor",
       "deptCode": "Chem",
       "onLeave": false
     },
@@ -2906,11 +3730,17 @@ const RUET_FALLBACK_TEACHERS = {
       "designation": "Lecturer",
       "deptCode": "Chem",
       "onLeave": false
+    },
+    {
+      "name": "Omeo Kumar Ghosh",
+      "designation": "Lecturer",
+      "deptCode": "Chem",
+      "onLeave": false
     }
   ],
   "Hum": [
     {
-      "name": "Md. Abu Bokar Siddique",
+      "name": "Dr. Kaniz Fatema",
       "designation": "Professor",
       "deptCode": "Hum",
       "onLeave": false
@@ -2922,19 +3752,31 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": false
     },
     {
-      "name": "Dr. Kaniz Fatema",
+      "name": "Md. Abu Bokar Siddique",
       "designation": "Professor",
       "deptCode": "Hum",
       "onLeave": false
     },
     {
-      "name": "Monira Parvin Kona",
+      "name": "Abdulla-All-Mijan",
       "designation": "Assistant Professor",
       "deptCode": "Hum",
       "onLeave": false
     },
     {
-      "name": "Mohammad Didar Hossain",
+      "name": "Ahsan Habib",
+      "designation": "Assistant Professor",
+      "deptCode": "Hum",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Tahmina Khatun",
+      "designation": "Assistant Professor",
+      "deptCode": "Hum",
+      "onLeave": false
+    },
+    {
+      "name": "Kashfia Reza Tonni",
       "designation": "Assistant Professor",
       "deptCode": "Hum",
       "onLeave": false
@@ -2946,13 +3788,37 @@ const RUET_FALLBACK_TEACHERS = {
       "onLeave": true
     },
     {
-      "name": "Abdulla-All-Mijan",
+      "name": "Md. Golam Mostakim",
+      "designation": "Assistant Professor",
+      "deptCode": "Hum",
+      "onLeave": false
+    },
+    {
+      "name": "Mohammad Didar Hossain",
+      "designation": "Assistant Professor",
+      "deptCode": "Hum",
+      "onLeave": false
+    },
+    {
+      "name": "Mohammad Harun Or Rashid",
+      "designation": "Assistant Professor",
+      "deptCode": "Hum",
+      "onLeave": true
+    },
+    {
+      "name": "Monira Parvin Kona",
       "designation": "Assistant Professor",
       "deptCode": "Hum",
       "onLeave": false
     },
     {
       "name": "Mst. Mitu Pervin",
+      "designation": "Assistant Professor",
+      "deptCode": "Hum",
+      "onLeave": false
+    },
+    {
+      "name": "Shoaib Islam",
       "designation": "Assistant Professor",
       "deptCode": "Hum",
       "onLeave": false
@@ -2973,6 +3839,46 @@ const RUET_FALLBACK_TEACHERS = {
       "name": "TAHRINA TANZIM TITHI",
       "designation": "Lecturer",
       "deptCode": "Hum",
+      "onLeave": false
+    }
+  ],
+  "IICT": [
+    {
+      "name": "Afsana Afrin",
+      "designation": "Assistant Professor",
+      "deptCode": "IICT",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Ibrahim",
+      "designation": "Assistant Professor",
+      "deptCode": "IICT",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Shoaib Akther",
+      "designation": "Assistant Professor",
+      "deptCode": "IICT",
+      "onLeave": true
+    }
+  ],
+  "IEES": [
+    {
+      "name": "Mst. Farzana Khatun",
+      "designation": "Assistant Professor",
+      "deptCode": "IEES",
+      "onLeave": false
+    },
+    {
+      "name": "Robel Ahmed",
+      "designation": "Assistant Professor",
+      "deptCode": "IEES",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Rejuan Ahmed",
+      "designation": "Lecturer",
+      "deptCode": "IEES",
       "onLeave": false
     }
   ]
@@ -3018,7 +3924,54 @@ function resolveDeptCodeFromString(rawDeptStr, fallbackCode = 'EEE') {
   return fallbackCode;
 }
 
+function parseRuetTeacherListTableHtml(html) {
+  const byDept = {};
+  const all = [];
+  const seen = new Set();
+  const rowMatches = String(html || '').match(/<tr[\s\S]*?<\/tr>/gi) || [];
+  const desigExactRe = /^(Professor|Associate Professor|Assistant Professor|Lecturer)$/i;
+
+  for (const rowHtml of rowMatches) {
+    const cellMatches = rowHtml.match(/<td[\s\S]*?<\/td>/gi);
+    if (!cellMatches || cellMatches.length < 6) continue;
+    const cells = cellMatches.map(c =>
+      c.replace(/<[^>]+>/g, ' ')
+       .replace(/&amp;/g, '&')
+       .replace(/&nbsp;/g, ' ')
+       .replace(/&#39;/g, "'")
+       .replace(/\s+/g, ' ')
+       .trim()
+    );
+    // In https://www.ruet.ac.bd/teacher_list:
+    // cells[0]=S.L, cells[1]=Image, cells[2]=Name(en), cells[3]=Name(bn), cells[4]=Designation, cells[5]=Department, cells[8]=Status
+    let desigIdx = cells.findIndex(c => desigExactRe.test(c));
+    if (desigIdx < 2 || (desigIdx + 1) >= cells.length) continue;
+    const designation = cells[desigIdx];
+    const rawDept = cells[desigIdx + 1];
+    const name = cells[2] || cells[desigIdx - 2] || '';
+    const rowText = cells.slice(desigIdx + 2).join(' ');
+    if (/\bretired\b/i.test(rowText)) continue;
+    const onLeave = /\bon\s+leave\b/i.test(rowText) || /\bstudy\s+leave\b/i.test(rowText);
+    const deptCode = resolveDeptCodeFromString(rawDept, '');
+    if (!name || name.length < 3 || !deptCode) continue;
+    const key = `${deptCode}:${name.toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const entry = { name, designation, deptCode, onLeave };
+    if (!byDept[deptCode]) byDept[deptCode] = [];
+    byDept[deptCode].push(entry);
+    all.push(entry);
+  }
+  return { byDept, all };
+}
+
 function parseRuetTeachersHtml(html, defaultDeptCode = 'EEE') {
+  // First check if this is the master table page (https://www.ruet.ac.bd/teacher_list)
+  if (String(html || '').includes('All Teachers List') || String(html || '').includes('Name(en)')) {
+    const tblParsed = parseRuetTeacherListTableHtml(html);
+    if (tblParsed.all.length > 50) return tblParsed;
+  }
+
   const activePart = String(html || '').split(/Retired\s+Faculty/i)[0];
   const plain = activePart
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
@@ -3126,7 +4079,8 @@ async function getRuetTeachersForDept(deptParam, forceRefresh = false) {
   }
 
   const urls = [
-    'https://www.eee.ruet.ac.bd/teacher',
+    'https://www.ruet.ac.bd/teacher_list',
+    `https://www.${deptObj.slug}.ruet.ac.bd/teacher_list`,
     `https://www.${deptObj.slug}.ruet.ac.bd/teacher`
   ];
   const mergedLiveByDept = { ...ruetTeacherCache.byDept };
@@ -3147,6 +4101,7 @@ async function getRuetTeachersForDept(deptParam, forceRefresh = false) {
             }
           }
         }
+        if (parsed.all.length > 200) break; // Master teacher_list loaded all 426+ active teachers
       }
     } catch (_) {}
   }
@@ -4457,6 +5412,28 @@ function parseEspJobToken(rawId) {
   return { baseId: m[1], chunkIdx: m[2] !== undefined ? parseInt(m[2], 10) : null };
 }
 
+function canRetryJobInMemory(job) {
+  if (!job) return false;
+  if (Array.isArray(job.chunks) && job.chunks.length > 0) {
+    return job.chunks.every(ch => ch && ch.filePath && fs.existsSync(ch.filePath));
+  }
+  return Boolean(job.filePath && fs.existsSync(job.filePath));
+}
+
+// Clean up failed/cancelled job files only after 2 hours so users can click Retry on failed jobs
+setInterval(() => {
+  const twoHoursAgo = Date.now() - 2 * 60 * 60 * 1000;
+  for (const j of jobs) {
+    if ((j.status === 'failed' || j.status === 'cancelled') && !j.filesCleaned) {
+      const ts = j.failedAt || (j.createdAt ? Date.parse(j.createdAt) : 0);
+      if (ts && ts < twoHoursAgo) {
+        cleanupJobFiles(j);
+        j.filesCleaned = true;
+      }
+    }
+  }
+}, 300000);
+
 // Auto-recover jobs stuck in 'printing' > 2 minutes without stream activity
 function recoverStuckJobs() {
   const now = Date.now();
@@ -4469,10 +5446,11 @@ function recoverStuckJobs() {
         console.log(`[Queue] Re-queued stalled job ${j.id} chunk ${j.currentChunk || 0} (retry ${j.retries})`);
       } else {
         j.status = 'failed';
-        cleanupJobFiles(j);
+        j.failedAt = Date.now();
+        j.billed = false;
         updateJobStatusInFirestore(j, false);
         sendTelegramFailAlert(j);
-        console.log(`[Queue] Marked stalled job ${j.id} as failed`);
+        console.log(`[Queue] Marked stalled job ${j.id} as failed (files kept for user retry)`);
       }
     }
   }
@@ -4499,6 +5477,48 @@ app.post('/api/jobs/:id/cancel', requireGoogleUser, async (req, res) => {
     db.collection('print_jobs').doc(jobId).update({ status: 'cancelled' }).catch(() => {});
   }
   res.json({ ok: true });
+});
+
+app.post('/api/jobs/:id/retry', requireGoogleUser, async (req, res) => {
+  const jobId = req.params.id;
+  const idx = jobs.findIndex(j => j.id === jobId);
+  if (idx === -1) {
+    return res.status(404).json({ error: 'Print file is no longer in server memory. Please re-upload the document to print again.' });
+  }
+  const memJob = jobs[idx];
+  if (!req.user.isAdmin && memJob.uid !== req.user.uid) {
+    return res.status(403).json({ error: 'Not allowed to retry this job' });
+  }
+  if (!canRetryJobInMemory(memJob)) {
+    return res.status(410).json({ error: 'Print buffer expired. Please re-upload the document to print again.' });
+  }
+  const isAuthorized = req.user.isAdmin || Boolean((dbCache.users[memJob.uid] || {}).authorized);
+  const isPhotoGlossy = String(memJob.colorMode || '').startsWith('Photo Glossy');
+  const nextStatus = (isPhotoGlossy || !isAuthorized) ? 'awaiting_admin' : 'queued';
+
+  // Move retried job to the end of active queue and reset state
+  jobs.splice(idx, 1);
+  memJob.status = nextStatus;
+  memJob.currentChunk = 0;
+  memJob.progress = 0;
+  memJob.retries = 0;
+  memJob.billed = false;
+  memJob.printingAt = 0;
+  memJob.failedAt = 0;
+  jobs.push(memJob);
+
+  cacheUpsertJob({ id: memJob.id, status: nextStatus });
+  if (db) {
+    db.collection('print_jobs').doc(memJob.id).update({
+      status: nextStatus,
+      retriedAt: new Date().toISOString()
+    }).catch(() => {});
+  }
+  if (nextStatus === 'awaiting_admin') {
+    sendAdminTelegram(memJob, 'Retry Request').catch(() => {});
+  }
+  console.log(`[Queue] Retried job ${memJob.id} (${memJob.name}) -> ${nextStatus} by ${req.user.email}`);
+  res.json({ ok: true, status: nextStatus, job: { id: memJob.id, name: memJob.name, status: nextStatus } });
 });
 
 app.get('/api/esp/poll', requireDeviceToken, (req, res) => {
@@ -4570,10 +5590,6 @@ app.post('/api/esp/job/:id/done', requireDeviceToken, express.json(), async (req
 
   const totalChunks = Array.isArray(job.chunks) && job.chunks.length > 0 ? job.chunks.length : 1;
   const cIdx = chunkIdx !== null ? chunkIdx : (job.currentChunk || 0);
-  const curChunk = Array.isArray(job.chunks) && job.chunks[cIdx];
-  if (curChunk && curChunk.filePath && fs.existsSync(curChunk.filePath)) {
-    fs.unlink(curChunk.filePath, () => {});
-  }
 
   if (ok && (cIdx + 1) < totalChunks) {
     job.currentChunk = cIdx + 1;
@@ -4585,19 +5601,27 @@ app.post('/api/esp/job/:id/done', requireDeviceToken, express.json(), async (req
     return res.json({ ok: true, nextChunk: job.currentChunk });
   }
 
-  if (job.billed) {
-    return res.json({ ok: true, duplicate: true });
+  if (ok) {
+    if (job.billed) {
+      return res.json({ ok: true, duplicate: true });
+    }
+    job.billed = true;
+    job.status = 'completed';
+    if ((job.colorSheets || 0) > 0) {
+      lastColorPrintedAt = Date.now();
+      keepaliveAlertSent = false;
+    }
+    job.progress = 100;
+    cleanupJobFiles(job);
+    job.filesCleaned = true;
+    await updateJobStatusInFirestore(job, true);
+  } else {
+    job.billed = false;
+    job.status = 'failed';
+    job.failedAt = Date.now();
+    await updateJobStatusInFirestore(job, false);
+    sendTelegramFailAlert(job);
   }
-  job.billed = true;
-  job.status = ok ? 'completed' : 'failed';
-  if (ok && (job.colorSheets || 0) > 0) {
-    lastColorPrintedAt = Date.now();
-    keepaliveAlertSent = false;
-  }
-  job.progress = ok ? 100 : (job.progress || 0);
-  cleanupJobFiles(job);
-  await updateJobStatusInFirestore(job, ok);
-  if (!ok) sendTelegramFailAlert(job);
   res.json({ ok: true });
 });
 
@@ -4619,7 +5643,7 @@ function getRemainingJobPages(j) {
 function getJobQueueMeta(jobId, status) {
   const idx = jobs.findIndex(j => j.id === jobId);
   if (idx === -1) {
-    return { status, progress: status === 'completed' ? 100 : 0, waitingPages: 0 };
+    return { status, progress: status === 'completed' ? 100 : 0, waitingPages: 0, canRetry: false };
   }
   const mem = jobs[idx];
   const isMidChunk = mem.status === 'queued' && (mem.currentChunk || 0) > 0;
@@ -4642,7 +5666,8 @@ function getJobQueueMeta(jobId, status) {
     status: uiStatus,
     progress: pct,
     currentPage,
-    waitingPages
+    waitingPages,
+    canRetry: (uiStatus === 'failed') && canRetryJobInMemory(mem)
   };
 }
 
