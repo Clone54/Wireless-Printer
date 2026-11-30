@@ -178,18 +178,7 @@ function startTelegramPoller() {
 
             const extraTmp = [];
             try {
-              if (stagedMainFiles.length > 1) {
-    try {
-      const merged = await mergeUploadedFilesToPdf(stagedMainFiles, paper, orientation);
-      extraCleanup.push(inputPath, ...(merged.extraTemps || []));
-      if (merged.isTemp) extraCleanup.push(merged.mergedPath);
-      inputPath = merged.mergedPath;
-      ext = '.pdf';
-    } catch (mErr) {
-      cleanup();
-      return res.status(500).json({ error: mErr.message || 'Could not merge uploaded files.' });
-    }
-  } else if (OFFICE_EXTS.has(ext)) {
+              if (OFFICE_EXTS.has(ext)) {
                 const convPdf = await convertOfficeToPdf(localPath, JOBS_DIR);
                 if (!convPdf) throw new Error('Office conversion failed');
                 extraTmp.push(localPath);
@@ -1295,53 +1284,1697 @@ const RUET_DEPARTMENTS = [
 ];
 
 const RUET_FALLBACK_TEACHERS = {
-  EEE: [
-    { name: 'Prof. Dr. S M Abdur Razzak', designation: 'Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Dr. Md. Zahurul Islam Sarkar', designation: 'Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Dr. Md. Faruk Hossain', designation: 'Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Ajay Krishno Sarkar', designation: 'Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Dr. Md. Shamim Anower', designation: 'Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Dr. Md. Selim Hossain', designation: 'Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Dr. Md. Masud Rana', designation: 'Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Dr. Tanvir Ahmed', designation: 'Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Dr. Md. Sohel Rana', designation: 'Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Dr. Abdul Khaleque', designation: 'Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Dr. Md. Samiul Habib', designation: 'Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Dr. Abu Sadat Md. Sayem', designation: 'Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Dr. G.K.M. Hasanuzzaman', designation: 'Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Prof. Dr. Sumaiya Kabir', designation: 'Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Dr. Mohammod Abdul Motin', designation: 'Associate Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Md. Ruhul Amin Ratul', designation: 'Assistant Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Kusum Tara', designation: 'Assistant Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Reefat Inum', designation: 'Assistant Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Kamrun Nahar Shushama', designation: 'Assistant Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Md. Abdul Malek', designation: 'Assistant Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Alok Kumar Paul', designation: 'Assistant Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Md. Ahasan Habib', designation: 'Assistant Professor', deptCode: 'EEE', onLeave: false },
-    { name: 'Sakib Hossen', designation: 'Lecturer', deptCode: 'EEE', onLeave: false },
-    { name: 'Md. Ariful Islam', designation: 'Lecturer', deptCode: 'EEE', onLeave: false },
-    { name: 'Md. Roisul Ajom Ruku', designation: 'Lecturer', deptCode: 'EEE', onLeave: false },
-    { name: 'Md. Rakibul Islam', designation: 'Lecturer', deptCode: 'EEE', onLeave: false },
-    { name: 'Md. Khayrul Islam', designation: 'Lecturer', deptCode: 'EEE', onLeave: false },
-    { name: 'Zahid Hossain', designation: 'Lecturer', deptCode: 'EEE', onLeave: false },
-    { name: 'Mst. Nisat Tasnim Sadhona', designation: 'Lecturer', deptCode: 'EEE', onLeave: false }
+  "EEE": [
+    {
+      "name": "S M Abdur Razzak",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Zahurul Islam Sarkar",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Faruk Hossain",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Ajay Krishno Sarkar",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Shamim Anower",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Dr. Md. Shahidul Islam",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Dr. Md. Selim Hossain",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Masud Rana",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Tanvir Ahmed",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Sohel Rana",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Abdul Khaleque",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Samiul Habib",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Abu Sadat Md. Sayem",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Dr. G.K.M. Hasanuzzaman",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Prof. Dr. Sumaiya Kabir",
+      "designation": "Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Mohammod Abdul Motin",
+      "designation": "Associate Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Shadhon Chandra Mohonta",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Subarto Kumar Ghosh",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Rashidul Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Farhamdur Reza",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Kusum Tara",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Reefat Inum",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "kamrun nahar shushama",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Razon Chowdhury",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Abdul Malek",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Alok Kumar Paul",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Arafat Rahman",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Tarek Hossein",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Md Ilias Rahman",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Ahasan Habib",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Asif Zaman Rizve",
+      "designation": "Lecturer",
+      "deptCode": "EEE",
+      "onLeave": true
+    },
+    {
+      "name": "Sakib Hossen",
+      "designation": "Lecturer",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Ariful Islam",
+      "designation": "Lecturer",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Roisul Ajom Ruku",
+      "designation": "Lecturer",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Rakibul Islam",
+      "designation": "Lecturer",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Khayrul Islam",
+      "designation": "Lecturer",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Zahid Hossain",
+      "designation": "Lecturer",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Mst. Nisat Tasnim Sadhona",
+      "designation": "Lecturer",
+      "deptCode": "EEE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Ruhul Amin Ratul",
+      "designation": "Assistant Professor",
+      "deptCode": "EEE",
+      "onLeave": false
+    }
   ],
-  CSE: [
-    { name: 'Dr. Mir Md. Jahangir Kabir', designation: 'Professor', deptCode: 'CSE', onLeave: false },
-    { name: 'Dr. Md. Rabiul Islam', designation: 'Professor', deptCode: 'CSE', onLeave: false },
-    { name: 'Dr. Md. Nazrul Islam Mondal', designation: 'Professor', deptCode: 'CSE', onLeave: false },
-    { name: 'Prof. Dr. Boshir Ahmed', designation: 'Professor', deptCode: 'CSE', onLeave: false },
-    { name: 'Prof. Dr. Md. Al Mamun', designation: 'Professor', deptCode: 'CSE', onLeave: false },
-    { name: 'Dr. Md. Al Mehedi Hasan', designation: 'Professor', deptCode: 'CSE', onLeave: false },
-    { name: 'Dr. Julia Rahman', designation: 'Associate Professor', deptCode: 'CSE', onLeave: false },
-    { name: 'Sadia Zaman Mishu', designation: 'Assistant Professor', deptCode: 'CSE', onLeave: false },
-    { name: 'Barshon Sen', designation: 'Assistant Professor', deptCode: 'CSE', onLeave: false },
-    { name: 'A. F. M. Minhazur Rahman', designation: 'Assistant Professor', deptCode: 'CSE', onLeave: false },
-    { name: 'Khaled Zinnurine', designation: 'Lecturer', deptCode: 'CSE', onLeave: false },
-    { name: 'Md. Fahim Faisal', designation: 'Lecturer', deptCode: 'CSE', onLeave: false },
-    { name: 'Saniul Islam Anik', designation: 'Lecturer', deptCode: 'CSE', onLeave: false },
-    { name: 'Mohammad Sakif Alam', designation: 'Lecturer', deptCode: 'CSE', onLeave: false },
-    { name: 'Md. Touhidul Islam', designation: 'Lecturer', deptCode: 'CSE', onLeave: false }
+  "CSE": [
+    {
+      "name": "Dr. Mir Md. Jahangir Kabir",
+      "designation": "Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "Dr. Md. Rabiul Islam",
+      "designation": "Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Nazrul Islam Mondal",
+      "designation": "Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Prof. Dr. Boshir Ahmed",
+      "designation": "Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Prof. Dr. Md. Al Mamun",
+      "designation": "Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "Dr. Md. Al Mehedi Hasan",
+      "designation": "Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "A H M Sarowar Sattar",
+      "designation": "Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "Professor Dr. Md. Ali Hossain",
+      "designation": "Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "Dr. Julia Rahman",
+      "designation": "Associate Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Mumu Aktar",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "Abu Sayeed",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "Sadia Zaman Mishu",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Barshon Sen",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Azmain Yakin Srizon",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "Mahit Kumar Paul",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "S. M. Mahedy Hasan",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": true
+    },
+    {
+      "name": "A. F. M. Minhazur Rahman",
+      "designation": "Assistant Professor",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Khaled Zinnurine",
+      "designation": "Lecturer",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Fahim Faisal",
+      "designation": "Lecturer",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Saniul Islam Anik",
+      "designation": "Lecturer",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Mohammad Sakif Alam",
+      "designation": "Lecturer",
+      "deptCode": "CSE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Touhidul Islam",
+      "designation": "Lecturer",
+      "deptCode": "CSE",
+      "onLeave": false
+    }
+  ],
+  "ECE": [
+    {
+      "name": "Prof. Dr. Md. Anwar Hossain",
+      "designation": "Professor",
+      "deptCode": "ECE",
+      "onLeave": false
+    },
+    {
+      "name": "Tasnim Binte Shawkat",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Abu Hanif Pramanik",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Habibur Rahaman",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": true
+    },
+    {
+      "name": "Abdul Matin",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": true
+    },
+    {
+      "name": "Sagor Chandro Bakchy",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Mahabubur Rahman",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": true
+    },
+    {
+      "name": "Milton Kumar Kundu",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": true
+    },
+    {
+      "name": "Fariya Tabassum",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Robiul Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": true
+    },
+    {
+      "name": "Hafsa Binte Kibria",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": false
+    },
+    {
+      "name": "Oishi Jyoti",
+      "designation": "Assistant Professor",
+      "deptCode": "ECE",
+      "onLeave": false
+    },
+    {
+      "name": "Nadim Reza",
+      "designation": "Lecturer",
+      "deptCode": "ECE",
+      "onLeave": false
+    },
+    {
+      "name": "Mst. Mazeda Noor Tasnim",
+      "designation": "Lecturer",
+      "deptCode": "ECE",
+      "onLeave": false
+    },
+    {
+      "name": "Mst. Nafia Islam Shishir",
+      "designation": "Lecturer",
+      "deptCode": "ECE",
+      "onLeave": false
+    }
+  ],
+  "ETE": [
+    {
+      "name": "Dr. Md. Kamal Hosain",
+      "designation": "Professor",
+      "deptCode": "ETE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr Md Munjure Mowla",
+      "designation": "Professor",
+      "deptCode": "ETE",
+      "onLeave": true
+    },
+    {
+      "name": "Dr. Mst. Fateha Samad",
+      "designation": "Professor",
+      "deptCode": "ETE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Shah Ariful Hoque Chowdhury",
+      "designation": "Professor",
+      "deptCode": "ETE",
+      "onLeave": true
+    },
+    {
+      "name": "JANNATUL ROBAIAT MOU",
+      "designation": "Assistant Professor",
+      "deptCode": "ETE",
+      "onLeave": true
+    },
+    {
+      "name": "Sham Datto",
+      "designation": "Assistant Professor",
+      "deptCode": "ETE",
+      "onLeave": true
+    },
+    {
+      "name": "A. S. M. Badrudduza",
+      "designation": "Assistant Professor",
+      "deptCode": "ETE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Rakib Hossain",
+      "designation": "Assistant Professor",
+      "deptCode": "ETE",
+      "onLeave": false
+    },
+    {
+      "name": "Farzana Akter",
+      "designation": "Assistant Professor",
+      "deptCode": "ETE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Aslam Mollah",
+      "designation": "Assistant Professor",
+      "deptCode": "ETE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Yeakub Ali",
+      "designation": "Assistant Professor",
+      "deptCode": "ETE",
+      "onLeave": false
+    },
+    {
+      "name": "Shuvra Prokash Biswas",
+      "designation": "Assistant Professor",
+      "deptCode": "ETE",
+      "onLeave": true
+    },
+    {
+      "name": "Rifa Tabassum Mim",
+      "designation": "Lecturer",
+      "deptCode": "ETE",
+      "onLeave": false
+    },
+    {
+      "name": "Rubaeat Ahammed",
+      "designation": "Lecturer",
+      "deptCode": "ETE",
+      "onLeave": false
+    },
+    {
+      "name": "Mohammed Nazmul Islam Nahin",
+      "designation": "Lecturer",
+      "deptCode": "ETE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Mahmudul Hasan",
+      "designation": "Lecturer",
+      "deptCode": "ETE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Rakibul Islam",
+      "designation": "Lecturer",
+      "deptCode": "ETE",
+      "onLeave": false
+    }
+  ],
+  "CE": [
+    {
+      "name": "Dr. Md. Niamul Bari",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Kamruzzaman",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Akhtar Hossain",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Prof. Dr. S. M. Zahurul Islam",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Shafiqul Islam",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Prof. Dr. Md. Robiul Awall",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Mahmud Sazzad",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Abu Sufian Md. Zia Hasan",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. H. M. Rasel",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Abu Sayeed",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Zahanggir Alam",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Anupam Chowdhury",
+      "designation": "Professor",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Mintu Miah",
+      "designation": "Assistant Professor",
+      "deptCode": "CE",
+      "onLeave": true
+    },
+    {
+      "name": "Md Masud Rana",
+      "designation": "Assistant Professor",
+      "deptCode": "CE",
+      "onLeave": true
+    },
+    {
+      "name": "Keya Roy",
+      "designation": "Assistant Professor",
+      "deptCode": "CE",
+      "onLeave": true
+    },
+    {
+      "name": "Ahmed Hossain",
+      "designation": "Assistant Professor",
+      "deptCode": "CE",
+      "onLeave": true
+    },
+    {
+      "name": "MD. MOHAYMINUL ISLAM",
+      "designation": "Assistant Professor",
+      "deptCode": "CE",
+      "onLeave": true
+    },
+    {
+      "name": "G. M. Harun- Or- Rashid",
+      "designation": "Assistant Professor",
+      "deptCode": "CE",
+      "onLeave": true
+    },
+    {
+      "name": "Zahidul Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "CE",
+      "onLeave": true
+    },
+    {
+      "name": "Briti Ray",
+      "designation": "Lecturer",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Ragib Noor Srijan",
+      "designation": "Lecturer",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Mohammad Ali",
+      "designation": "Lecturer",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Rumman Howlader",
+      "designation": "Lecturer",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Abu Shad",
+      "designation": "Lecturer",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Shraboni Rani Paul",
+      "designation": "Lecturer",
+      "deptCode": "CE",
+      "onLeave": false
+    },
+    {
+      "name": "Atonu Saha",
+      "designation": "Lecturer",
+      "deptCode": "CE",
+      "onLeave": false
+    }
+  ],
+  "ME": [
+    {
+      "name": "Dr. Md. Rokunuzzaman",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Nurul Islam",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Mohammad Shahed H K Tushar",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Mhia Md. Zaglul Shahadat",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md Rabiul Islam Sarker",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Shahajada Mahmudul Hasan",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Mohammad U. H. Joardder",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Barun Kumar Das",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": true
+    },
+    {
+      "name": "Dr. Md. Abdul Kader",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Shazib Uddin",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Wahedul Islam",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Abdur Rahim",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Syed Mamun R Rasid",
+      "designation": "Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Monjur Mourshed",
+      "designation": "Associate Professor",
+      "deptCode": "ME",
+      "onLeave": true
+    },
+    {
+      "name": "Dr. Mahadi Hasan Masud",
+      "designation": "Associate Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Jannatul Ferdous",
+      "designation": "Assistant Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Md Saiful Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "ME",
+      "onLeave": true
+    },
+    {
+      "name": "Dr. Sumaiya Sadika Tuly",
+      "designation": "Assistant Professor",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Sanowar Hossain",
+      "designation": "Assistant Professor",
+      "deptCode": "ME",
+      "onLeave": true
+    },
+    {
+      "name": "Pronob Das",
+      "designation": "Assistant Professor",
+      "deptCode": "ME",
+      "onLeave": true
+    },
+    {
+      "name": "SHAH MOHAMMED TAKRIM",
+      "designation": "Lecturer",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Asma Akhter",
+      "designation": "Lecturer",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Easmin Sultana",
+      "designation": "Lecturer",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Rasel Ahmed",
+      "designation": "Lecturer",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Mahabur Rahaman",
+      "designation": "Lecturer",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Tanjeeb Hossen Akash",
+      "designation": "Lecturer",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Sajjad Hasan",
+      "designation": "Lecturer",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Mohammad Raihan",
+      "designation": "Lecturer",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "Kazi Sumaya Islam Payel",
+      "designation": "Lecturer",
+      "deptCode": "ME",
+      "onLeave": false
+    },
+    {
+      "name": "MD. AL-AMIN",
+      "designation": "Lecturer",
+      "deptCode": "ME",
+      "onLeave": false
+    }
+  ],
+  "IPE": [
+    {
+      "name": "Dr. Md. Asadujjaman",
+      "designation": "Professor",
+      "deptCode": "IPE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Shahed Mahmud",
+      "designation": "Professor",
+      "deptCode": "IPE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Mohibul Islam",
+      "designation": "Professor",
+      "deptCode": "IPE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Sanowar Hossain",
+      "designation": "Professor",
+      "deptCode": "IPE",
+      "onLeave": false
+    },
+    {
+      "name": "SONIA AKHTER",
+      "designation": "Associate Professor",
+      "deptCode": "IPE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md Mashum Billal",
+      "designation": "Assistant Professor",
+      "deptCode": "IPE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Rakibul Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "IPE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Rasel Sarkar",
+      "designation": "Assistant Professor",
+      "deptCode": "IPE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Zahidul Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "IPE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Sazol Ahmmed",
+      "designation": "Assistant Professor",
+      "deptCode": "IPE",
+      "onLeave": true
+    },
+    {
+      "name": "Nusrath Zahan",
+      "designation": "Assistant Professor",
+      "deptCode": "IPE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Limonur Rahman Lingkon",
+      "designation": "Lecturer",
+      "deptCode": "IPE",
+      "onLeave": false
+    },
+    {
+      "name": "Jannatul Ferdous Mim",
+      "designation": "Lecturer",
+      "deptCode": "IPE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Mushiur Rahman",
+      "designation": "Lecturer",
+      "deptCode": "IPE",
+      "onLeave": false
+    },
+    {
+      "name": "Nadim Mahmud",
+      "designation": "Lecturer",
+      "deptCode": "IPE",
+      "onLeave": false
+    },
+    {
+      "name": "Parth Pratim Das Pritam",
+      "designation": "Lecturer",
+      "deptCode": "IPE",
+      "onLeave": false
+    },
+    {
+      "name": "MOMINUL ISLAM",
+      "designation": "Lecturer",
+      "deptCode": "IPE",
+      "onLeave": false
+    }
+  ],
+  "MSE": [
+    {
+      "name": "Umme Salma Mst. Mahmuda",
+      "designation": "Assistant Professor",
+      "deptCode": "MSE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Anisul Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "MSE",
+      "onLeave": true
+    },
+    {
+      "name": "Pabitro Prosad Mondal",
+      "designation": "Assistant Professor",
+      "deptCode": "MSE",
+      "onLeave": false
+    },
+    {
+      "name": "Ayeman Mazdi Nahin",
+      "designation": "Assistant Professor",
+      "deptCode": "MSE",
+      "onLeave": true
+    },
+    {
+      "name": "Maliha Rahman",
+      "designation": "Assistant Professor",
+      "deptCode": "MSE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Aminul Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "MSE",
+      "onLeave": false
+    },
+    {
+      "name": "Abdullah-Al-Mazed Khan",
+      "designation": "Lecturer",
+      "deptCode": "MSE",
+      "onLeave": false
+    },
+    {
+      "name": "Ratul Islam Antor",
+      "designation": "Lecturer",
+      "deptCode": "MSE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Rafsan Jani Rudro",
+      "designation": "Lecturer",
+      "deptCode": "MSE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Al-Riad Tonmoy",
+      "designation": "Lecturer",
+      "deptCode": "MSE",
+      "onLeave": false
+    },
+    {
+      "name": "Md Aftab Kamal Rohit",
+      "designation": "Lecturer",
+      "deptCode": "MSE",
+      "onLeave": false
+    },
+    {
+      "name": "Asrafuzzaman",
+      "designation": "Assistant Professor",
+      "deptCode": "MSE",
+      "onLeave": true
+    },
+    {
+      "name": "S. M. Nasim Rokon",
+      "designation": "Assistant Professor",
+      "deptCode": "MSE",
+      "onLeave": true
+    },
+    {
+      "name": "Moumita Tasnim Meem",
+      "designation": "Assistant Professor",
+      "deptCode": "MSE",
+      "onLeave": true
+    }
+  ],
+  "MTE": [
+    {
+      "name": "Dr. Sajal Kumar Das",
+      "designation": "Associate Professor",
+      "deptCode": "MTE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Firoj Ali",
+      "designation": "Associate Professor",
+      "deptCode": "MTE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Zinat Tasneem",
+      "designation": "Associate Professor",
+      "deptCode": "MTE",
+      "onLeave": false
+    },
+    {
+      "name": "Md Manirul Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "MTE",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Robiul Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "MTE",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Dip Kumar Saha",
+      "designation": "Assistant Professor",
+      "deptCode": "MTE",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Meraj Ahmed",
+      "designation": "Lecturer",
+      "deptCode": "MTE",
+      "onLeave": false
+    }
+  ],
+  "CME": [
+    {
+      "name": "Professor Dr. Md. Shamimur Rahman",
+      "designation": "Professor",
+      "deptCode": "CME",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Abdullah Al Mahmood",
+      "designation": "Professor",
+      "deptCode": "CME",
+      "onLeave": false
+    },
+    {
+      "name": "Prof. Dr. Md. Bodiul Islam",
+      "designation": "Professor",
+      "deptCode": "CME",
+      "onLeave": false
+    },
+    {
+      "name": "Mst. Sharmin Mostari",
+      "designation": "Assistant Professor",
+      "deptCode": "CME",
+      "onLeave": true
+    },
+    {
+      "name": "Aungkan sen",
+      "designation": "Assistant Professor",
+      "deptCode": "CME",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Humayan Kabir",
+      "designation": "Assistant Professor",
+      "deptCode": "CME",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Abdul Kaiyum",
+      "designation": "Assistant Professor",
+      "deptCode": "CME",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Mintu Ali",
+      "designation": "Assistant Professor",
+      "deptCode": "CME",
+      "onLeave": true
+    },
+    {
+      "name": "Mst. Esmotara Begum",
+      "designation": "Assistant Professor",
+      "deptCode": "CME",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Sidratul Montaha Hossain",
+      "designation": "Lecturer",
+      "deptCode": "CME",
+      "onLeave": false
+    },
+    {
+      "name": "Shah Sadia Rahman Joya",
+      "designation": "Lecturer",
+      "deptCode": "CME",
+      "onLeave": false
+    },
+    {
+      "name": "Redwanul Haque",
+      "designation": "Lecturer",
+      "deptCode": "CME",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Rakibul Islam Bilash",
+      "designation": "Lecturer",
+      "deptCode": "CME",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Estabrak Ahammod Sakib",
+      "designation": "Lecturer",
+      "deptCode": "CME",
+      "onLeave": false
+    }
+  ],
+  "ChE": [
+    {
+      "name": "Sadia Sattar",
+      "designation": "Assistant Professor",
+      "deptCode": "ChE",
+      "onLeave": true
+    },
+    {
+      "name": "Dr. Md. Sajjad Hossain",
+      "designation": "Assistant Professor",
+      "deptCode": "ChE",
+      "onLeave": false
+    },
+    {
+      "name": "Maisa Rahman",
+      "designation": "Lecturer",
+      "deptCode": "ChE",
+      "onLeave": false
+    },
+    {
+      "name": "RUNA AFROZ RINTU",
+      "designation": "Lecturer",
+      "deptCode": "ChE",
+      "onLeave": false
+    },
+    {
+      "name": "Mst.Morium khatun",
+      "designation": "Lecturer",
+      "deptCode": "ChE",
+      "onLeave": false
+    },
+    {
+      "name": "Nisat Tasnim Songeeta",
+      "designation": "Lecturer",
+      "deptCode": "ChE",
+      "onLeave": false
+    },
+    {
+      "name": "Md Tariful Islam",
+      "designation": "Lecturer",
+      "deptCode": "ChE",
+      "onLeave": false
+    },
+    {
+      "name": "Tanvir Mahtab Anik",
+      "designation": "Lecturer",
+      "deptCode": "ChE",
+      "onLeave": false
+    }
+  ],
+  "BECM": [
+    {
+      "name": "Aojoy kumar Shuvo",
+      "designation": "Assistant Professor",
+      "deptCode": "BECM",
+      "onLeave": false
+    },
+    {
+      "name": "MD. LUTFOR RAHMAN",
+      "designation": "Assistant Professor",
+      "deptCode": "BECM",
+      "onLeave": true
+    },
+    {
+      "name": "Faruque Abdullah",
+      "designation": "Assistant Professor",
+      "deptCode": "BECM",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Ashraful Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "BECM",
+      "onLeave": false
+    },
+    {
+      "name": "Ashadul Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "BECM",
+      "onLeave": true
+    },
+    {
+      "name": "MD. Mehedi Hassan Galib",
+      "designation": "Lecturer",
+      "deptCode": "BECM",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Towfik Hassan",
+      "designation": "Lecturer",
+      "deptCode": "BECM",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Jubaer Hossain",
+      "designation": "Lecturer",
+      "deptCode": "BECM",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Mustakim",
+      "designation": "Lecturer",
+      "deptCode": "BECM",
+      "onLeave": false
+    }
+  ],
+  "URP": [
+    {
+      "name": "Dr. Md. Mostafizur Rahman",
+      "designation": "Professor",
+      "deptCode": "URP",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. MST ILME FARIDATUL",
+      "designation": "Professor",
+      "deptCode": "URP",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Abdul Wakil",
+      "designation": "Professor",
+      "deptCode": "URP",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Sakib Zubayer",
+      "designation": "Assistant Professor",
+      "deptCode": "URP",
+      "onLeave": false
+    },
+    {
+      "name": "Anutosh Das",
+      "designation": "Assistant Professor",
+      "deptCode": "URP",
+      "onLeave": true
+    },
+    {
+      "name": "Nazia Hossain",
+      "designation": "Assistant Professor",
+      "deptCode": "URP",
+      "onLeave": true
+    },
+    {
+      "name": "Faria Afrin Zinia",
+      "designation": "Assistant Professor",
+      "deptCode": "URP",
+      "onLeave": true
+    },
+    {
+      "name": "MD. NAIMUR RAHMAN",
+      "designation": "Lecturer",
+      "deptCode": "URP",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Arshadul Islam",
+      "designation": "Lecturer",
+      "deptCode": "URP",
+      "onLeave": false
+    },
+    {
+      "name": "Yeasin Ahmead",
+      "designation": "Lecturer",
+      "deptCode": "URP",
+      "onLeave": false
+    },
+    {
+      "name": "Junaid Imam Adib",
+      "designation": "Lecturer",
+      "deptCode": "URP",
+      "onLeave": false
+    }
+  ],
+  "Arch": [
+    {
+      "name": "Z H M Monjur Murshed",
+      "designation": "Assistant Professor",
+      "deptCode": "Arch",
+      "onLeave": false
+    },
+    {
+      "name": "Md Samiul Sabbir Islam",
+      "designation": "Assistant Professor",
+      "deptCode": "Arch",
+      "onLeave": false
+    },
+    {
+      "name": "MD.EZAJUL ISLAM",
+      "designation": "Lecturer",
+      "deptCode": "Arch",
+      "onLeave": false
+    },
+    {
+      "name": "Mohammad Rakibul Islam Anik",
+      "designation": "Lecturer",
+      "deptCode": "Arch",
+      "onLeave": false
+    },
+    {
+      "name": "Nabilah Nargis",
+      "designation": "Lecturer",
+      "deptCode": "Arch",
+      "onLeave": false
+    },
+    {
+      "name": "Prianka Das",
+      "designation": "Lecturer",
+      "deptCode": "Arch",
+      "onLeave": false
+    },
+    {
+      "name": "Ashiqur Rahman Turjo",
+      "designation": "Lecturer",
+      "deptCode": "Arch",
+      "onLeave": false
+    },
+    {
+      "name": "Farah Jamal",
+      "designation": "Lecturer",
+      "deptCode": "Arch",
+      "onLeave": false
+    },
+    {
+      "name": "Rabiul Islam Remon",
+      "designation": "Lecturer",
+      "deptCode": "Arch",
+      "onLeave": false
+    },
+    {
+      "name": "Md Rafsan Zaman",
+      "designation": "Lecturer",
+      "deptCode": "Arch",
+      "onLeave": false
+    }
+  ],
+  "Math": [
+    {
+      "name": "Dr. Mohammad Kamrul Hasan",
+      "designation": "Professor",
+      "deptCode": "Math",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Saifur Rahman",
+      "designation": "Professor",
+      "deptCode": "Math",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Alal Hosen",
+      "designation": "Professor",
+      "deptCode": "Math",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Helal Uddin Molla",
+      "designation": "Professor",
+      "deptCode": "Math",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Ismot Ara Yeasmin",
+      "designation": "Professor",
+      "deptCode": "Math",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Nazmul Sharif",
+      "designation": "Assistant Professor",
+      "deptCode": "Math",
+      "onLeave": false
+    },
+    {
+      "name": "Mst. Rupale Khatun",
+      "designation": "Assistant Professor",
+      "deptCode": "Math",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Zahangir Alam",
+      "designation": "Assistant Professor",
+      "deptCode": "Math",
+      "onLeave": false
+    },
+    {
+      "name": "Tamanna Tasnim Prova",
+      "designation": "Assistant Professor",
+      "deptCode": "Math",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Dalim Haque",
+      "designation": "Assistant Professor",
+      "deptCode": "Math",
+      "onLeave": true
+    },
+    {
+      "name": "MOMINUL ISLAM",
+      "designation": "Lecturer",
+      "deptCode": "Math",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Zakir Hossain",
+      "designation": "Lecturer",
+      "deptCode": "Math",
+      "onLeave": false
+    }
+  ],
+  "Phy": [
+    {
+      "name": "Dr. Md. Nuruzzaman",
+      "designation": "Professor",
+      "deptCode": "Phy",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Johirul Islam",
+      "designation": "Professor",
+      "deptCode": "Phy",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Jubair",
+      "designation": "Assistant Professor",
+      "deptCode": "Phy",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Sarwar Pervez",
+      "designation": "Assistant Professor",
+      "deptCode": "Phy",
+      "onLeave": true
+    },
+    {
+      "name": "Md. Sajidul Islam",
+      "designation": "Lecturer",
+      "deptCode": "Phy",
+      "onLeave": false
+    }
+  ],
+  "Chem": [
+    {
+      "name": "Dr. Md. Al-Amin-Al-Azadul Islam",
+      "designation": "Professor",
+      "deptCode": "Chem",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Mayeedul Islam",
+      "designation": "Professor",
+      "deptCode": "Chem",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Tarun Kumar Pal",
+      "designation": "Professor",
+      "deptCode": "Chem",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Md. Anwar Hossain",
+      "designation": "Professor",
+      "deptCode": "Chem",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Mst. Nahid Farha",
+      "designation": "Associate Professor",
+      "deptCode": "Chem",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Jewel Hossen",
+      "designation": "Associate Professor",
+      "deptCode": "Chem",
+      "onLeave": false
+    },
+    {
+      "name": "Md. Shamsul Alam",
+      "designation": "Assistant Professor",
+      "deptCode": "Chem",
+      "onLeave": true
+    },
+    {
+      "name": "Omeo Kumar Ghosh",
+      "designation": "Lecturer",
+      "deptCode": "Chem",
+      "onLeave": false
+    },
+    {
+      "name": "MD. AHAD ALI",
+      "designation": "Lecturer",
+      "deptCode": "Chem",
+      "onLeave": false
+    }
+  ],
+  "Hum": [
+    {
+      "name": "Md. Abu Bokar Siddique",
+      "designation": "Professor",
+      "deptCode": "Hum",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Saila Ahmed",
+      "designation": "Professor",
+      "deptCode": "Hum",
+      "onLeave": false
+    },
+    {
+      "name": "Dr. Kaniz Fatema",
+      "designation": "Professor",
+      "deptCode": "Hum",
+      "onLeave": false
+    },
+    {
+      "name": "Monira Parvin Kona",
+      "designation": "Assistant Professor",
+      "deptCode": "Hum",
+      "onLeave": false
+    },
+    {
+      "name": "Mohammad Didar Hossain",
+      "designation": "Assistant Professor",
+      "deptCode": "Hum",
+      "onLeave": false
+    },
+    {
+      "name": "Md Sayeed Anwar",
+      "designation": "Assistant Professor",
+      "deptCode": "Hum",
+      "onLeave": true
+    },
+    {
+      "name": "Abdulla-All-Mijan",
+      "designation": "Assistant Professor",
+      "deptCode": "Hum",
+      "onLeave": false
+    },
+    {
+      "name": "Mst. Mitu Pervin",
+      "designation": "Assistant Professor",
+      "deptCode": "Hum",
+      "onLeave": false
+    },
+    {
+      "name": "Md.Muhib Ahsan Chowdhury",
+      "designation": "Lecturer",
+      "deptCode": "Hum",
+      "onLeave": false
+    },
+    {
+      "name": "Safia Ishrak",
+      "designation": "Lecturer",
+      "deptCode": "Hum",
+      "onLeave": false
+    },
+    {
+      "name": "TAHRINA TANZIM TITHI",
+      "designation": "Lecturer",
+      "deptCode": "Hum",
+      "onLeave": false
+    }
   ]
 };
 
@@ -1372,7 +3005,20 @@ function fetchHtmlText(url, redirects = 0) {
   });
 }
 
-function parseRuetTeachersHtml(html) {
+function resolveDeptCodeFromString(rawDeptStr, fallbackCode = 'EEE') {
+  const s = String(rawDeptStr || '').trim().toLowerCase().replace(/&amp;/g, '&');
+  if (!s) return fallbackCode;
+  for (const d of RUET_DEPARTMENTS) {
+    if (d.code.toLowerCase() === s || d.slug.toLowerCase() === s) return d.code;
+  }
+  for (const d of RUET_DEPARTMENTS) {
+    const nm = d.name.toLowerCase();
+    if (s === nm || s.includes(nm) || nm.includes(s)) return d.code;
+  }
+  return fallbackCode;
+}
+
+function parseRuetTeachersHtml(html, defaultDeptCode = 'EEE') {
   const activePart = String(html || '').split(/Retired\s+Faculty/i)[0];
   const plain = activePart
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
@@ -1385,15 +3031,35 @@ function parseRuetTeachersHtml(html) {
   const byDept = {};
   const all = [];
   const seen = new Set();
-  const desigRe = /^(Professor|Associate Professor|Assistant Professor|Lecturer)\s+Dept\.\s+of\s+([A-Za-z]+)/i;
+  const desigDeptOfRe = /^(Professor|Associate Professor|Assistant Professor|Lecturer)\s+Dept\.\s+of\s+([A-Za-z]+)/i;
+  const desigFullDeptRe = /^(Professor|Associate Professor|Assistant Professor|Lecturer)\s+(.+)$/i;
 
   for (let i = 1; i < lines.length; i++) {
-    const m = lines[i].match(desigRe);
-    if (!m) continue;
-    const designation = m[1];
-    const rawCode = m[2];
-    const deptObj = RUET_DEPARTMENTS.find(d => d.code.toLowerCase() === rawCode.toLowerCase());
-    const deptCode = deptObj ? deptObj.code : rawCode.toUpperCase();
+    let designation = null;
+    let deptCode = null;
+    const m1 = lines[i].match(desigDeptOfRe);
+    if (m1) {
+      designation = m1[1];
+      deptCode = resolveDeptCodeFromString(m1[2], defaultDeptCode);
+    } else {
+      const m2 = lines[i].match(desigFullDeptRe);
+      if (m2) {
+        const tail = m2[2].trim();
+        if (!/^\(?\d+\)?$/.test(tail) && !/Associate Director/i.test(tail)) {
+          const matchedDept = RUET_DEPARTMENTS.find(d => {
+            const nm = d.name.toLowerCase();
+            const tl = tail.toLowerCase();
+            return tl === nm || tl.includes(nm) || nm.includes(tl);
+          });
+          if (matchedDept) {
+            designation = m2[1];
+            deptCode = matchedDept.code;
+          }
+        }
+      }
+    }
+    if (!designation || !deptCode) continue;
+
     let name = lines[i - 1];
     let onLeave = false;
     if (/^on\s+leave$/i.test(name) && i >= 2) {
@@ -1402,7 +3068,7 @@ function parseRuetTeachersHtml(html) {
     } else if (i >= 2 && /^on\s+leave$/i.test(lines[i - 2])) {
       onLeave = true;
     }
-    if (!name || name.length < 3 || /^(Professor|Associate|Assistant|Lecturer|Retired|Vice-Chancellor)/i.test(name)) continue;
+    if (!name || name.length < 3 || /^(Professor|Associate|Assistant|Lecturer|Retired|Vice-Chancellor|Head|Search|Designation|PhD)/i.test(name)) continue;
     const key = `${deptCode}:${name.toLowerCase()}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -1414,42 +3080,87 @@ function parseRuetTeachersHtml(html) {
   return { byDept, all };
 }
 
+function buildCompleteTeacherMap(liveByDept = {}) {
+  const byDept = {};
+  const all = [];
+  const seenAll = new Set();
+  for (const d of RUET_DEPARTMENTS) {
+    const code = d.code;
+    byDept[code] = [];
+    const seenDept = new Set();
+    const liveList = Array.isArray(liveByDept[code]) ? liveByDept[code] : [];
+    const fbList = Array.isArray(RUET_FALLBACK_TEACHERS[code]) ? RUET_FALLBACK_TEACHERS[code] : [];
+    for (const t of [...liveList, ...fbList]) {
+      if (!t || !t.name) continue;
+      const k = t.name.trim().toLowerCase();
+      if (seenDept.has(k)) continue;
+      seenDept.add(k);
+      const entry = { name: t.name.trim(), designation: t.designation || 'Faculty Member', deptCode: code, onLeave: Boolean(t.onLeave) };
+      byDept[code].push(entry);
+      const gk = `${code}:${k}`;
+      if (!seenAll.has(gk)) {
+        seenAll.add(gk);
+        all.push(entry);
+      }
+    }
+  }
+  return { byDept, all };
+}
+
 async function getRuetTeachersForDept(deptParam, forceRefresh = false) {
+  const isAll = String(deptParam || '').toUpperCase() === 'ALL';
   const deptObj = RUET_DEPARTMENTS.find(d =>
     d.slug === String(deptParam || '').toLowerCase() || d.code.toLowerCase() === String(deptParam || '').toLowerCase()
   ) || RUET_DEPARTMENTS[0];
   const ttlMs = 24 * 60 * 60 * 1000;
   const now = Date.now();
-  if (!forceRefresh && ruetTeacherCache.fetchedAt && (now - ruetTeacherCache.fetchedAt) < ttlMs) {
-    const cached = ruetTeacherCache.byDept[deptObj.code];
-    if (cached && cached.length) return { dept: deptObj, teachers: cached, source: 'cache' };
+
+  if (!ruetTeacherCache.all || ruetTeacherCache.all.length === 0) {
+    const initMap = buildCompleteTeacherMap({});
+    ruetTeacherCache = { byDept: initMap.byDept, all: initMap.all, fetchedAt: 0 };
   }
+
+  if (!forceRefresh && ruetTeacherCache.fetchedAt && (now - ruetTeacherCache.fetchedAt) < ttlMs) {
+    const cached = isAll ? ruetTeacherCache.all : (ruetTeacherCache.byDept[deptObj.code] || []);
+    if (cached.length) return { dept: deptObj, teachers: cached, allTeachers: ruetTeacherCache.all, byDept: ruetTeacherCache.byDept, source: 'cache' };
+  }
+
   const urls = [
-    `https://www.${deptObj.slug}.ruet.ac.bd/teacher`,
-    'https://www.eee.ruet.ac.bd/teacher'
+    'https://www.eee.ruet.ac.bd/teacher',
+    `https://www.${deptObj.slug}.ruet.ac.bd/teacher`
   ];
+  const mergedLiveByDept = { ...ruetTeacherCache.byDept };
+  let liveFetched = false;
   for (const u of urls) {
     try {
       const html = await fetchHtmlText(u);
-      const parsed = parseRuetTeachersHtml(html);
-      if (parsed.all.length > 10) {
-        for (const [k, list] of Object.entries(RUET_FALLBACK_TEACHERS)) {
-          if (!parsed.byDept[k]) parsed.byDept[k] = [];
-          const existing = new Set(parsed.byDept[k].map(t => t.name.toLowerCase()));
-          for (const ft of list) {
-            if (!existing.has(ft.name.toLowerCase())) parsed.byDept[k].push(ft);
+      const parsed = parseRuetTeachersHtml(html, deptObj.code);
+      if (parsed.all.length > 0) {
+        liveFetched = true;
+        for (const [k, list] of Object.entries(parsed.byDept)) {
+          if (!mergedLiveByDept[k]) mergedLiveByDept[k] = [];
+          const existing = new Set(mergedLiveByDept[k].map(t => t.name.toLowerCase()));
+          for (const item of list) {
+            if (!existing.has(item.name.toLowerCase())) {
+              mergedLiveByDept[k].push(item);
+              existing.add(item.name.toLowerCase());
+            }
           }
         }
-        ruetTeacherCache = { byDept: parsed.byDept, all: parsed.all, fetchedAt: now };
-        const list = ruetTeacherCache.byDept[deptObj.code] || [];
-        if (list.length) return { dept: deptObj, teachers: list, source: 'live' };
       }
     } catch (_) {}
   }
-  const fallback = (ruetTeacherCache.byDept[deptObj.code] && ruetTeacherCache.byDept[deptObj.code].length)
-    ? ruetTeacherCache.byDept[deptObj.code]
-    : (RUET_FALLBACK_TEACHERS[deptObj.code] || []);
-  return { dept: deptObj, teachers: fallback, source: 'fallback' };
+
+  const complete = buildCompleteTeacherMap(mergedLiveByDept);
+  ruetTeacherCache = { byDept: complete.byDept, all: complete.all, fetchedAt: liveFetched ? now : (ruetTeacherCache.fetchedAt || now) };
+  const list = isAll ? ruetTeacherCache.all : (ruetTeacherCache.byDept[deptObj.code] || []);
+  return {
+    dept: deptObj,
+    teachers: list,
+    allTeachers: ruetTeacherCache.all,
+    byDept: ruetTeacherCache.byDept,
+    source: liveFetched ? 'live' : 'fallback'
+  };
 }
 
 function xmlEsc(str) {
@@ -2379,7 +4090,18 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
     quality = 'PMPHOTO_NORMAL';
   }
 
-  if (OFFICE_EXTS.has(ext)) {
+  if (stagedMainFiles.length > 1) {
+    try {
+      const merged = await mergeUploadedFilesToPdf(stagedMainFiles, paper, orientation);
+      extraCleanup.push(inputPath, ...(merged.extraTemps || []));
+      if (merged.isTemp) extraCleanup.push(merged.mergedPath);
+      inputPath = merged.mergedPath;
+      ext = '.pdf';
+    } catch (mErr) {
+      cleanup();
+      return res.status(500).json({ error: mErr.message || 'Could not merge uploaded files.' });
+    }
+  } else if (OFFICE_EXTS.has(ext)) {
     const convertedPdf = await convertOfficeToPdf(inputPath, JOBS_DIR);
     if (!convertedPdf) {
       cleanup();
