@@ -401,65 +401,94 @@
     /* --- Double-Sided Manual Duplex Animation Modal --- */
     .duplex-modal-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      width: 100%; max-width: 540px; padding: 18px; display: flex; flex-direction: column; gap: 14px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+      width: 100%; max-width: 560px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65); max-height: 92vh; overflow-y: auto;
     }
-    .duplex-steps-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .duplex-steps-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    @media (max-width: 500px) { .duplex-steps-tabs { grid-template-columns: repeat(2, 1fr); } }
     .duplex-step-tab {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 9px;
-      padding: 8px 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); cursor: pointer; text-align: center;
+      padding: 7px 6px; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; text-align: center;
       transition: all 0.25s ease;
     }
     .duplex-step-tab.active {
-      background: rgba(59,130,246,0.18); border-color: var(--accent); color: #fff;
+      background: rgba(59,130,246,0.2); border-color: var(--accent); color: #fff;
     }
     .duplex-stage {
-      background: #090f1d; border: 1px solid var(--border); border-radius: 12px;
-      padding: 16px; min-height: 225px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      position: relative; overflow: hidden; perspective: 900px;
+      background: radial-gradient(circle at 50% 35%, #131f38 0%, #070d1a 100%);
+      border: 1px solid var(--border); border-radius: 12px;
+      height: 270px; position: relative; overflow: hidden; perspective: 1000px;
+    }
+    .duplex-printer-unit {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -44%);
+      width: 250px; display: flex; flex-direction: column; align-items: center; pointer-events: none;
+    }
+    .duplex-rear-tray-guide {
+      width: 132px; height: 34px; background: linear-gradient(180deg, #1e293b, #0f172a);
+      border: 1.5px solid #475569; border-bottom: none; border-radius: 8px 8px 0 0;
+      display: flex; align-items: flex-start; justify-content: center; padding-top: 4px;
+      font-size: 9px; font-weight: 700; color: #94a3b8; letter-spacing: 0.04em; z-index: 1;
     }
     .duplex-printer-body {
-      width: 240px; height: 74px; background: linear-gradient(180deg, #1e293b, #0f172a);
-      border: 2px solid #334155; border-radius: 12px; position: relative;
-      display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 11px; font-weight: 700;
-      letter-spacing: 0.04em; z-index: 2; box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+      width: 250px; height: 68px; background: linear-gradient(180deg, #27354f, #111a2e);
+      border: 2px solid #475569; border-radius: 12px; position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      color: #e2e8f0; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em;
+      z-index: 3; box-shadow: 0 10px 24px rgba(0,0,0,0.55);
     }
-    .duplex-rear-slot {
-      width: 124px; height: 14px; background: #020617; border: 1px solid #475569; border-bottom: none;
-      border-radius: 6px 6px 0 0; margin-bottom: -2px; z-index: 1; display: flex; align-items: center; justify-content: center;
-      font-size: 9px; color: #64748b;
+    .duplex-printer-slot-line {
+      width: 130px; height: 5px; background: #020617; border-radius: 4px; border: 1px solid #334155;
     }
     .duplex-front-tray {
-      width: 150px; height: 16px; background: #1e293b; border: 1px solid #475569; border-top: none;
-      border-radius: 0 0 8px 8px; margin-top: -2px; z-index: 1; display: flex; align-items: center; justify-content: center;
-      font-size: 9px; color: #64748b;
+      width: 164px; height: 22px; background: linear-gradient(180deg, #0f172a, #1e293b);
+      border: 1.5px solid #475569; border-top: none; border-radius: 0 0 10px 10px;
+      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 3px;
+      font-size: 9px; font-weight: 700; color: #94a3b8; letter-spacing: 0.04em; z-index: 1;
     }
     .duplex-sheet-3d {
-      width: 96px; height: 122px; position: relative; transform-style: preserve-3d;
-      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), margin 0.6s ease;
+      position: absolute; left: 50%; top: 50%; width: 92px; height: 116px;
+      margin-left: -46px; margin-top: -58px;
+      transform-style: preserve-3d;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+      z-index: 4;
     }
     .duplex-face {
       position: absolute; inset: 0; backface-visibility: hidden; border-radius: 6px;
-      padding: 8px; display: flex; flex-direction: column; justify-content: space-between;
-      font-size: 10px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      padding: 7px; display: flex; flex-direction: column; justify-content: space-between;
+      font-size: 9.5px; font-weight: 700; box-shadow: 0 8px 22px rgba(0,0,0,0.5);
     }
-    .duplex-face-front {
-      background: #f8fafc; color: #0f172a; border: 2px solid #3b82f6;
-    }
-    .duplex-face-back {
-      background: #e2e8f0; color: #1e293b; border: 2px dashed #22c55e; transform: rotateY(180deg);
-    }
+    .duplex-face-front { background: #f8fafc; color: #0f172a; border: 2px solid #3b82f6; }
+    .duplex-face-back { background: #ecfdf5; color: #064e3b; border: 2px dashed #22c55e; transform: rotateY(180deg); }
     .duplex-top-arrow {
-      background: #3b82f6; color: #fff; border-radius: 4px; padding: 2px 5px; font-size: 9px; text-align: center;
+      background: #2563eb; color: #fff; border-radius: 4px; padding: 2px 5px; font-size: 8.5px; text-align: center;
     }
     .duplex-lines { display: flex; flex-direction: column; gap: 4px; }
     .duplex-lines span { height: 4px; background: #94a3b8; border-radius: 2px; display: block; }
-    .duplex-step-0 .duplex-sheet-3d { transform: translateY(18px) rotateX(28deg) rotateY(0deg); }
-    .duplex-step-1 .duplex-sheet-3d { transform: translateY(-4px) rotateX(8deg) rotateY(180deg); }
-    .duplex-step-2 .duplex-sheet-3d { transform: translateY(-28px) rotateX(-8deg) rotateY(180deg) scale(0.92); }
+    .duplex-step-0 .duplex-sheet-3d {
+      transform: translate3d(0, 56px, 24px) rotateX(42deg) rotateY(0deg) scale(0.95);
+    }
+    .duplex-step-1 .duplex-sheet-3d {
+      transform: translate3d(0, 12px, 60px) rotateX(12deg) rotateY(0deg) scale(1.06);
+    }
+    .duplex-step-2 .duplex-sheet-3d {
+      transform: translate3d(0, -10px, 70px) rotateX(6deg) rotateY(180deg) scale(1.06);
+    }
+    .duplex-step-3 .duplex-sheet-3d {
+      transform: translate3d(0, -68px, -10px) rotateX(-6deg) rotateY(180deg) scale(0.86);
+      z-index: 2;
+    }
+    .duplex-stage-badge {
+      position: absolute; top: 10px; left: 10px; background: rgba(15,23,42,0.85);
+      border: 1px solid #334155; color: #93c5fd; font-size: 10.5px; font-weight: 700;
+      padding: 4px 9px; border-radius: 999px; z-index: 6;
+    }
     .duplex-odd-alert {
       background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.45);
       color: #fde68a; border-radius: 9px; padding: 8px 11px; font-size: 12px; line-height: 1.45;
+    }
+    .duplex-tips-box {
+      background: rgba(15,23,42,0.7); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 12px; font-size: 11.5px; color: #cbd5e1; line-height: 1.5;
     }
   </style>
 </head>
@@ -710,10 +739,10 @@
           <input id="customPages" type="text" placeholder="1-3, 5" oninput="renderPreview()" />
         </div>
 
-        <label for="printSides">Print Sides (Double-Sided / Duplex)</label>
+        <label for="printSides">Print Sides</label>
         <select id="printSides" onchange="togglePrintSidesUI(); updateEstimate();">
-          <option value="single">Single-Sided (1 side / sheet)</option>
-          <option value="double">Double-Sided (Manual 2-Pass &bull; 2.5 BDT B&amp;W)</option>
+          <option value="single">Single-Sided</option>
+          <option value="double">Double-Sided</option>
         </select>
         <div id="duplexHintWrap" class="hidden" style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);border-radius:10px;padding:9px 11px;margin-top:8px;font-size:12px;color:#bfdbfe;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <span><b>2-Pass Manual Duplex:</b> Side 1 prints first, then pauses so you can flip &amp; re-insert paper.</span>
@@ -1086,40 +1115,53 @@
   <div id="duplexAnimModal" class="crop-modal-backdrop hidden">
     <div class="duplex-modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <b style="font-size:15px;">&#128260; How to Re-Insert Paper for Side 2 (Epson L3210)</b>
+        <b style="font-size:15px;">&#128260; Double-Sided Reload Guide (Epson L3210)</b>
         <button type="button" class="btn-ghost" style="padding:4px 9px;" onclick="closeDuplexAnimModal()">&times;</button>
       </div>
       <div class="duplex-steps-tabs">
-        <button type="button" class="duplex-step-tab active" id="dStepTab0" onclick="setDuplexStep(0)">1. Pick Up Stack</button>
-        <button type="button" class="duplex-step-tab" id="dStepTab1" onclick="setDuplexStep(1)">2. Flip Left-to-Right</button>
-        <button type="button" class="duplex-step-tab" id="dStepTab2" onclick="setDuplexStep(2)">3. Insert Rear Tray</button>
+        <button type="button" class="duplex-step-tab active" id="dStepTab0" onclick="setDuplexStep(0, true)">1. Side 1 Exits</button>
+        <button type="button" class="duplex-step-tab" id="dStepTab1" onclick="setDuplexStep(1, true)">2. Dry &amp; Lift</button>
+        <button type="button" class="duplex-step-tab" id="dStepTab2" onclick="setDuplexStep(2, true)">3. Flip Book-Style</button>
+        <button type="button" class="duplex-step-tab" id="dStepTab3" onclick="setDuplexStep(3, true)">4. Reload Rear</button>
       </div>
       <div class="duplex-stage duplex-step-0" id="duplexAnimStage">
-        <div class="duplex-rear-slot">&#8595; REAR PAPER FEEDER &#8595;</div>
+        <div class="duplex-stage-badge" id="duplexStageBadge">Step 1 of 4</div>
+        <div class="duplex-printer-unit">
+          <div class="duplex-rear-tray-guide">REAR INPUT TRAY</div>
+          <div class="duplex-printer-body">
+            <span>EPSON EcoTank L3210</span>
+            <div class="duplex-printer-slot-line"></div>
+          </div>
+          <div class="duplex-front-tray">FRONT OUTPUT TRAY</div>
+        </div>
         <div class="duplex-sheet-3d" id="duplexSheet3d">
           <div class="duplex-face duplex-face-front">
-            <div class="duplex-top-arrow">&#8593; TOP EDGE</div>
-            <div class="duplex-lines"><span></span><span style="width:80%;"></span><span></span><span style="width:65%;"></span></div>
-            <div style="font-size:9px;color:#2563eb;text-align:center;">PRINTED SIDE 1<br>(Page 1, 3, 5...)</div>
+            <div class="duplex-top-arrow">&#8593; TOP</div>
+            <div class="duplex-lines"><span></span><span style="width:82%;"></span><span></span><span style="width:62%;"></span></div>
+            <div style="font-size:8.5px;color:#2563eb;text-align:center;">PRINTED SIDE 1<br>(Pages 1, 3, 5...)</div>
           </div>
           <div class="duplex-face duplex-face-back">
-            <div class="duplex-top-arrow" style="background:#16a34a;">&#8593; TOP EDGE</div>
-            <div style="font-size:10px;color:#15803d;text-align:center;margin:auto 0;">BLANK BACK SIDE<br><span style="font-size:8.5px;color:#475569;">(Facing YOU when inserted)</span></div>
-            <div style="font-size:8.5px;color:#64748b;text-align:center;">Page 2, 4, 6 prints here</div>
+            <div class="duplex-top-arrow" style="background:#16a34a;">&#8593; TOP</div>
+            <div style="font-size:9.5px;color:#15803d;text-align:center;margin:auto 0;">BLANK BACK<br><span style="font-size:8px;color:#334155;">Faces YOU</span></div>
+            <div style="font-size:8px;color:#475569;text-align:center;">Side 2 prints here</div>
           </div>
         </div>
-        <div class="duplex-printer-body" style="margin-top:8px;">EPSON EcoTank L3210</div>
-        <div class="duplex-front-tray">FRONT OUTPUT TRAY</div>
       </div>
       <div id="duplexStepDesc" style="font-size:12.5px; color:#e2e8f0; line-height:1.5; background:var(--card-2); border:1px solid var(--border); border-radius:10px; padding:10px 12px;">
-        <b>Step 1:</b> Wait until Side 1 finishes printing, then pick up the printed stack from the front output tray.
+        <b>Step 1:</b> Wait for Side 1 to finish printing into the front output tray.
       </div>
       <div id="duplexOddAlert" class="duplex-odd-alert hidden">
-        <b>&#9888;&#65039; Odd Page Count Notice:</b> Remove the <b>top sheet</b> (the last odd page) and set it aside before flipping! It has no back page.
+        <b>&#9888;&#65039; Odd Page Count:</b> Remove the <b>top sheet</b> (the last odd page) and set it aside before flipping &mdash; it has no back page.
+      </div>
+      <div class="duplex-tips-box">
+        <b style="color:#93c5fd;">Quick Tips for Clean Prints:</b><br>
+        &bull; <b>Avoid smearing:</b> Let Side 1 ink dry for 2&ndash;3 seconds before reloading.<br>
+        &bull; <b>Check orientation:</b> Flip left-to-right like a book (long-edge) keeping <b>&#8593; TOP</b> pointing UP.<br>
+        &bull; <b>Test first:</b> Try a 2&ndash;4 page test print before running a long document.
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <span style="font-size:11px; color:#94a3b8;">Do NOT rotate top-to-bottom &mdash; keep the <b>&#8593; TOP EDGE</b> pointing UP.</span>
-        <button type="button" class="btn-primary" style="width:auto; margin:0; padding:8px 16px; font-size:12.5px;" onclick="closeDuplexAnimModal()">Got It</button>
+        <button type="button" class="btn-ghost" style="padding:7px 12px; font-size:12px;" id="duplexPlayPauseBtn" onclick="toggleDuplexAnimPlay()">&#10074;&#10074; Pause</button>
+        <button type="button" class="btn-primary" style="width:auto; margin:0; padding:8px 18px; font-size:12.5px;" onclick="closeDuplexAnimModal()">Got It</button>
       </div>
     </div>
   </div>
@@ -1512,24 +1554,58 @@
 
     let duplexAnimTimer = null;
     let duplexAnimStepIdx = 0;
+    let duplexAnimPaused = false;
     const DUPLEX_STEP_DESCS = [
-      '<b>Step 1:</b> Wait until Side 1 finishes, then pick up the printed stack from the front output tray.',
-      '<b>Step 2:</b> Flip the stack <b>left-to-right</b> (like turning a book page). Keep the <b>&#8593; TOP EDGE</b> pointing UP so the blank side faces forward.',
-      '<b>Step 3:</b> Place the flipped stack into the <b>rear paper feeder</b> (blank side facing YOU), then click <b>Print Back Side</b>.'
+      '<b>Step 1 (Side 1 Exits):</b> Wait for Side 1 to finish printing into the front output tray.',
+      '<b>Step 2 (Dry &amp; Lift):</b> Let the ink dry briefly so it doesn\'t smear, then lift the stack from the front tray.',
+      '<b>Step 3 (Flip Left-to-Right):</b> Flip the stack like turning a book page (long-edge) while keeping the <b>&#8593; TOP</b> edge pointing UP.',
+      '<b>Step 4 (Reload Rear Tray):</b> Slide the flipped stack into the <b>Rear Input Tray</b> (blank side facing YOU), then click <b>Print Side 2</b>.'
     ];
 
-    function setDuplexStep(stepIdx) {
-      duplexAnimStepIdx = stepIdx % 3;
+    function setDuplexStep(stepIdx, manualPause = false) {
+      duplexAnimStepIdx = stepIdx % 4;
+      if (manualPause && duplexAnimTimer) {
+        clearInterval(duplexAnimTimer);
+        duplexAnimTimer = null;
+        duplexAnimPaused = true;
+        const btn = document.getElementById('duplexPlayPauseBtn');
+        if (btn) btn.innerHTML = '&#9654; Play';
+      }
       const stage = document.getElementById('duplexAnimStage');
       const desc = document.getElementById('duplexStepDesc');
+      const badge = document.getElementById('duplexStageBadge');
       if (stage) {
-        stage.classList.remove('duplex-step-0', 'duplex-step-1', 'duplex-step-2');
+        stage.classList.remove('duplex-step-0', 'duplex-step-1', 'duplex-step-2', 'duplex-step-3');
         stage.classList.add(`duplex-step-${duplexAnimStepIdx}`);
       }
+      if (badge) badge.textContent = `Step ${duplexAnimStepIdx + 1} of 4`;
       if (desc) desc.innerHTML = DUPLEX_STEP_DESCS[duplexAnimStepIdx];
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 4; i++) {
         const tab = document.getElementById(`dStepTab${i}`);
         if (tab) tab.classList.toggle('active', i === duplexAnimStepIdx);
+      }
+    }
+
+    function startDuplexAnimLoop() {
+      if (duplexAnimTimer) clearInterval(duplexAnimTimer);
+      duplexAnimPaused = false;
+      const btn = document.getElementById('duplexPlayPauseBtn');
+      if (btn) btn.innerHTML = '&#10074;&#10074; Pause';
+      duplexAnimTimer = setInterval(() => {
+        setDuplexStep((duplexAnimStepIdx + 1) % 4, false);
+      }, 2400);
+    }
+
+    function toggleDuplexAnimPlay() {
+      if (duplexAnimPaused || !duplexAnimTimer) {
+        setDuplexStep((duplexAnimStepIdx + 1) % 4, false);
+        startDuplexAnimLoop();
+      } else {
+        clearInterval(duplexAnimTimer);
+        duplexAnimTimer = null;
+        duplexAnimPaused = true;
+        const btn = document.getElementById('duplexPlayPauseBtn');
+        if (btn) btn.innerHTML = '&#9654; Play';
       }
     }
 
@@ -1538,11 +1614,8 @@
       const oddAlert = document.getElementById('duplexOddAlert');
       if (oddAlert) oddAlert.classList.toggle('hidden', !isOddPages);
       if (modal) modal.classList.remove('hidden');
-      setDuplexStep(0);
-      if (duplexAnimTimer) clearInterval(duplexAnimTimer);
-      duplexAnimTimer = setInterval(() => {
-        setDuplexStep((duplexAnimStepIdx + 1) % 3);
-      }, 2800);
+      setDuplexStep(0, false);
+      startDuplexAnimLoop();
     }
 
     function closeDuplexAnimModal() {
