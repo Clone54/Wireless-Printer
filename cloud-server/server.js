@@ -4676,7 +4676,8 @@ app.post('/api/me', requireGoogleUser, async (req, res) => {
   await ensureDbCacheLoaded();
   await upsertUserOnLogin(req.user, devInfo);
   const authorized = req.user.isAdmin || Boolean((dbCache.users[req.user.uid] || {}).authorized);
-  res.json({ user: { ...req.user, authorized } });
+  const duplexAuthorized = req.user.isAdmin || Boolean((dbCache.users[req.user.uid] || {}).duplexAuthorized);
+  res.json({ user: { ...req.user, authorized, duplexAuthorized } });
 });
 
 
@@ -4710,6 +4711,35 @@ app.post('/api/admin/authorize-user', requireGoogleUser, express.json(), async (
   }
   console.log(`[Admin] User ${targetUid} authorized=${authorized} by ${req.user.email}`);
   res.json({ ok: true, uid: targetUid, authorized });
+});
+
+app.post('/api/admin/authorize-duplex', requireGoogleUser, express.json(), async (req, res) => {
+  if (!req.user.isAdmin) {
+    return res.status(403).json({ error: 'Only Admin can manage double-sided access' });
+  }
+  const targetUid = req.body && req.body.uid;
+  const duplexAuthorized = Boolean(req.body && req.body.duplexAuthorized);
+  if (!targetUid) {
+    return res.status(400).json({ error: 'Missing user uid' });
+  }
+  if (!dbCache.users[targetUid]) {
+    dbCache.users[targetUid] = { uid: targetUid };
+  }
+  dbCache.users[targetUid].duplexAuthorized = duplexAuthorized;
+
+  if (db) {
+    try {
+      await db.collection('users').doc(targetUid).set({
+        duplexAuthorized,
+        duplexAuthorizedBy: req.user.email,
+        duplexAuthorizedAt: new Date().toISOString()
+      }, { merge: true });
+    } catch (err) {
+      return res.status(500).json({ error: `Failed to update double-sided access: ${err.message}` });
+    }
+  }
+  console.log(`[Admin] User ${targetUid} duplexAuthorized=${duplexAuthorized} by ${req.user.email}`);
+  res.json({ ok: true, uid: targetUid, duplexAuthorized });
 });
 
 app.post('/api/admin/release-job/:id', requireGoogleUser, async (req, res) => {
@@ -5159,6 +5189,11 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
   const sheetsPerCopy = Math.ceil(selectedPages / activePagesPerSheet);
   const totalPages = sheetsPerCopy * copies;
 
+  const canUseDuplex = req.user.isAdmin || Boolean((dbCache.users[req.user.uid] || {}).duplexAuthorized);
+  if (reqPrintSides === 'double' && !canUseDuplex) {
+    cleanup();
+    return res.status(403).json({ error: 'Double-sided printing is restricted to approved accounts. Please ask Admin for access.' });
+  }
   const isDoubleSided = (reqPrintSides === 'double' && layoutPreset !== 'id_card' && !isPassportPreset && sheetsPerCopy >= 2 && ext === '.pdf');
   const effectivePageOrder = isDoubleSided ? 'normal' : pageOrder;
 
@@ -5943,6 +5978,7 @@ app.get('/api/status', requireGoogleUser, async (req, res) => {
           name: u.name || '',
           role: u.role || 'user',
           authorized: (u.role === 'admin') || Boolean(u.authorized),
+          duplexAuthorized: (u.role === 'admin') || Boolean(u.duplexAuthorized),
           totalJobs: u.totalJobs || 0,
           totalPages: u.totalPages || 0,
           colorPages: u.colorPages || 0,
@@ -5999,7 +6035,7 @@ app.get('/api/status', requireGoogleUser, async (req, res) => {
     queuePaused,
     espPrinterStatus: espOnline ? espPrinterStatus : 'Offline',
     espWifiSsid: (isAdmin && espOnline) ? espWifiSsid : undefined,
-    user: { ...req.user, authorized: req.user.isAdmin || Boolean((dbCache.users[req.user.uid] || {}).authorized) },
+    user: { ...req.user, authorized: req.user.isAdmin || Boolean((dbCache.users[req.user.uid] || {}).authorized), duplexAuthorized: req.user.isAdmin || Boolean((dbCache.users[req.user.uid] || {}).duplexAuthorized) },
     rates: getCurrentRatesObj(),
     summary,
     jobs: recentJobs,
