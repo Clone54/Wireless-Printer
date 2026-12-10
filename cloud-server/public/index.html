@@ -397,6 +397,70 @@
     .a4-cover-dates {
       font-size: 11px; line-height: 1.55; padding: 18px 6px 0; margin-top: 20px;
     }
+
+    /* --- Double-Sided Manual Duplex Animation Modal --- */
+    .duplex-modal-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 540px; padding: 18px; display: flex; flex-direction: column; gap: 14px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    }
+    .duplex-steps-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .duplex-step-tab {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 9px;
+      padding: 8px 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); cursor: pointer; text-align: center;
+      transition: all 0.25s ease;
+    }
+    .duplex-step-tab.active {
+      background: rgba(59,130,246,0.18); border-color: var(--accent); color: #fff;
+    }
+    .duplex-stage {
+      background: #090f1d; border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; min-height: 225px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; perspective: 900px;
+    }
+    .duplex-printer-body {
+      width: 240px; height: 74px; background: linear-gradient(180deg, #1e293b, #0f172a);
+      border: 2px solid #334155; border-radius: 12px; position: relative;
+      display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.04em; z-index: 2; box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    }
+    .duplex-rear-slot {
+      width: 124px; height: 14px; background: #020617; border: 1px solid #475569; border-bottom: none;
+      border-radius: 6px 6px 0 0; margin-bottom: -2px; z-index: 1; display: flex; align-items: center; justify-content: center;
+      font-size: 9px; color: #64748b;
+    }
+    .duplex-front-tray {
+      width: 150px; height: 16px; background: #1e293b; border: 1px solid #475569; border-top: none;
+      border-radius: 0 0 8px 8px; margin-top: -2px; z-index: 1; display: flex; align-items: center; justify-content: center;
+      font-size: 9px; color: #64748b;
+    }
+    .duplex-sheet-3d {
+      width: 96px; height: 122px; position: relative; transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), margin 0.6s ease;
+    }
+    .duplex-face {
+      position: absolute; inset: 0; backface-visibility: hidden; border-radius: 6px;
+      padding: 8px; display: flex; flex-direction: column; justify-content: space-between;
+      font-size: 10px; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+    .duplex-face-front {
+      background: #f8fafc; color: #0f172a; border: 2px solid #3b82f6;
+    }
+    .duplex-face-back {
+      background: #e2e8f0; color: #1e293b; border: 2px dashed #22c55e; transform: rotateY(180deg);
+    }
+    .duplex-top-arrow {
+      background: #3b82f6; color: #fff; border-radius: 4px; padding: 2px 5px; font-size: 9px; text-align: center;
+    }
+    .duplex-lines { display: flex; flex-direction: column; gap: 4px; }
+    .duplex-lines span { height: 4px; background: #94a3b8; border-radius: 2px; display: block; }
+    .duplex-step-0 .duplex-sheet-3d { transform: translateY(18px) rotateX(28deg) rotateY(0deg); }
+    .duplex-step-1 .duplex-sheet-3d { transform: translateY(-4px) rotateX(8deg) rotateY(180deg); }
+    .duplex-step-2 .duplex-sheet-3d { transform: translateY(-28px) rotateX(-8deg) rotateY(180deg) scale(0.92); }
+    .duplex-odd-alert {
+      background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.45);
+      color: #fde68a; border-radius: 9px; padding: 8px 11px; font-size: 12px; line-height: 1.45;
+    }
   </style>
 </head>
 <body>
@@ -646,6 +710,16 @@
           <input id="customPages" type="text" placeholder="1-3, 5" oninput="renderPreview()" />
         </div>
 
+        <label for="printSides">Print Sides (Double-Sided / Duplex)</label>
+        <select id="printSides" onchange="togglePrintSidesUI(); updateEstimate();">
+          <option value="single">Single-Sided (1 side / sheet)</option>
+          <option value="double">Double-Sided (Manual 2-Pass &bull; 2.5 BDT B&amp;W)</option>
+        </select>
+        <div id="duplexHintWrap" class="hidden" style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);border-radius:10px;padding:9px 11px;margin-top:8px;font-size:12px;color:#bfdbfe;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span><b>2-Pass Manual Duplex:</b> Side 1 prints first, then pauses so you can flip &amp; re-insert paper.</span>
+          <button type="button" class="btn-mini" style="border-color:#38bdf8;color:#38bdf8;font-weight:600;" onclick="openDuplexAnimModal(false)">&#9654; Flip Animation</button>
+        </div>
+
         <!-- More Settings Tab -->
         <details class="more-settings">
           <summary>
@@ -734,8 +808,18 @@
           <input id="rateT4Input" type="number" min="0" max="500" step="0.5" value="5" />
         </div>
         <div>
-          <label for="rateBwInput" style="margin-top:0;">B&amp;W Rate (BDT)</label>
+          <label for="rateBwInput" style="margin-top:0;">B&amp;W Single (BDT)</label>
           <input id="rateBwInput" type="number" min="0" max="500" step="0.5" value="3" />
+        </div>
+        <div>
+          <label for="rateBwDoubleInput" style="margin-top:0;">B&amp;W Double 2+ (BDT)</label>
+          <input id="rateBwDoubleInput" type="number" min="0" max="500" step="0.5" value="2.5" />
+        </div>
+      </div>
+      <div class="row-2" style="align-items:end; margin-top:10px;">
+        <div>
+          <label for="rateBwDoubleOneInput" style="margin-top:0;">B&amp;W Double 1 Sheet Only (BDT/side)</label>
+          <input id="rateBwDoubleOneInput" type="number" min="0" max="500" step="0.5" value="3" />
         </div>
         <div>
           <button class="btn-primary" style="margin-top:0;padding:10px 12px;" onclick="saveRates()">Save Rates</button>
@@ -999,6 +1083,47 @@
     </div>
   </div>
 
+  <div id="duplexAnimModal" class="crop-modal-backdrop hidden">
+    <div class="duplex-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <b style="font-size:15px;">&#128260; How to Re-Insert Paper for Side 2 (Epson L3210)</b>
+        <button type="button" class="btn-ghost" style="padding:4px 9px;" onclick="closeDuplexAnimModal()">&times;</button>
+      </div>
+      <div class="duplex-steps-tabs">
+        <button type="button" class="duplex-step-tab active" id="dStepTab0" onclick="setDuplexStep(0)">1. Pick Up Stack</button>
+        <button type="button" class="duplex-step-tab" id="dStepTab1" onclick="setDuplexStep(1)">2. Flip Left-to-Right</button>
+        <button type="button" class="duplex-step-tab" id="dStepTab2" onclick="setDuplexStep(2)">3. Insert Rear Tray</button>
+      </div>
+      <div class="duplex-stage duplex-step-0" id="duplexAnimStage">
+        <div class="duplex-rear-slot">&#8595; REAR PAPER FEEDER &#8595;</div>
+        <div class="duplex-sheet-3d" id="duplexSheet3d">
+          <div class="duplex-face duplex-face-front">
+            <div class="duplex-top-arrow">&#8593; TOP EDGE</div>
+            <div class="duplex-lines"><span></span><span style="width:80%;"></span><span></span><span style="width:65%;"></span></div>
+            <div style="font-size:9px;color:#2563eb;text-align:center;">PRINTED SIDE 1<br>(Page 1, 3, 5...)</div>
+          </div>
+          <div class="duplex-face duplex-face-back">
+            <div class="duplex-top-arrow" style="background:#16a34a;">&#8593; TOP EDGE</div>
+            <div style="font-size:10px;color:#15803d;text-align:center;margin:auto 0;">BLANK BACK SIDE<br><span style="font-size:8.5px;color:#475569;">(Facing YOU when inserted)</span></div>
+            <div style="font-size:8.5px;color:#64748b;text-align:center;">Page 2, 4, 6 prints here</div>
+          </div>
+        </div>
+        <div class="duplex-printer-body" style="margin-top:8px;">EPSON EcoTank L3210</div>
+        <div class="duplex-front-tray">FRONT OUTPUT TRAY</div>
+      </div>
+      <div id="duplexStepDesc" style="font-size:12.5px; color:#e2e8f0; line-height:1.5; background:var(--card-2); border:1px solid var(--border); border-radius:10px; padding:10px 12px;">
+        <b>Step 1:</b> Wait until Side 1 finishes printing, then pick up the printed stack from the front output tray.
+      </div>
+      <div id="duplexOddAlert" class="duplex-odd-alert hidden">
+        <b>&#9888;&#65039; Odd Page Count Notice:</b> Remove the <b>top sheet</b> (the last odd page) and set it aside before flipping! It has no back page.
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span style="font-size:11px; color:#94a3b8;">Do NOT rotate top-to-bottom &mdash; keep the <b>&#8593; TOP EDGE</b> pointing UP.</span>
+        <button type="button" class="btn-primary" style="width:auto; margin:0; padding:8px 16px; font-size:12.5px;" onclick="closeDuplexAnimModal()">Got It</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1023,6 +1148,8 @@
     let resizeTimer = null;
     let rateColorBdt = 4;
     let rateBwBdt = 3;
+    let rateBwDoubleBdt = 2.5;
+    let rateBwDoubleOneSheetBdt = 3;
     let rateT1Bdt = 2.5;
     let rateT2Bdt = 3;
     let rateT3Bdt = 4;
@@ -1099,6 +1226,8 @@
       if (!rates) return;
       if (typeof rates.colorBdt === 'number') rateColorBdt = rates.colorBdt;
       if (typeof rates.bwBdt === 'number') rateBwBdt = rates.bwBdt;
+      if (typeof rates.bwDoubleBdt === 'number') rateBwDoubleBdt = rates.bwDoubleBdt;
+      if (typeof rates.bwDoubleOneSheetBdt === 'number') rateBwDoubleOneSheetBdt = rates.bwDoubleOneSheetBdt;
       if (typeof rates.t1Bdt === 'number') rateT1Bdt = rates.t1Bdt;
       if (typeof rates.t2Bdt === 'number') rateT2Bdt = rates.t2Bdt;
       if (typeof rates.t3Bdt === 'number') rateT3Bdt = rates.t3Bdt;
@@ -1126,11 +1255,15 @@
       const inT3 = document.getElementById('rateT3Input');
       const inT4 = document.getElementById('rateT4Input');
       const inB = document.getElementById('rateBwInput');
+      const inBD = document.getElementById('rateBwDoubleInput');
+      const inBDO = document.getElementById('rateBwDoubleOneInput');
       if (inT1 && document.activeElement !== inT1) inT1.value = rateT1Bdt;
       if (inT2 && document.activeElement !== inT2) inT2.value = rateT2Bdt;
       if (inT3 && document.activeElement !== inT3) inT3.value = rateT3Bdt;
       if (inT4 && document.activeElement !== inT4) inT4.value = rateT4Bdt;
       if (inB && document.activeElement !== inB) inB.value = rateBwBdt;
+      if (inBD && document.activeElement !== inBD) inBD.value = rateBwDoubleBdt;
+      if (inBDO && document.activeElement !== inBDO) inBDO.value = rateBwDoubleOneSheetBdt;
 
       updateEstimate();
     }
@@ -1143,7 +1276,9 @@
       const t3Bdt = parseFloat(document.getElementById('rateT3Input').value);
       const t4Bdt = parseFloat(document.getElementById('rateT4Input').value);
       const bwBdt = parseFloat(document.getElementById('rateBwInput').value);
-      if ([t1Bdt, t2Bdt, t3Bdt, t4Bdt, bwBdt].some(v => isNaN(v) || v < 0)) {
+      const bwDoubleBdt = parseFloat(document.getElementById('rateBwDoubleInput').value);
+      const bwDoubleOneSheetBdt = parseFloat(document.getElementById('rateBwDoubleOneInput').value);
+      if ([t1Bdt, t2Bdt, t3Bdt, t4Bdt, bwBdt, bwDoubleBdt, bwDoubleOneSheetBdt].some(v => isNaN(v) || v < 0)) {
         msg.className = 'msg-err';
         msg.textContent = 'Enter valid non-negative rates for all tiers.';
         return;
@@ -1155,7 +1290,7 @@
         const res = await fetch('/api/admin/rates', {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${idToken}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ t1Bdt, t2Bdt, t3Bdt, t4Bdt, bwBdt, colorBdt: t3Bdt })
+          body: JSON.stringify({ t1Bdt, t2Bdt, t3Bdt, t4Bdt, bwBdt, bwDoubleBdt, bwDoubleOneSheetBdt, colorBdt: t3Bdt })
         });
         const data = await res.json();
         if (res.ok) {
@@ -1367,6 +1502,87 @@
       } catch (e) {
         alert('Network error while retrying job.');
       }
+    }
+
+    function togglePrintSidesUI() {
+      const sel = document.getElementById('printSides');
+      const hint = document.getElementById('duplexHintWrap');
+      if (hint && sel) hint.classList.toggle('hidden', sel.value !== 'double');
+    }
+
+    let duplexAnimTimer = null;
+    let duplexAnimStepIdx = 0;
+    const DUPLEX_STEP_DESCS = [
+      '<b>Step 1:</b> Wait until Side 1 finishes, then pick up the printed stack from the front output tray.',
+      '<b>Step 2:</b> Flip the stack <b>left-to-right</b> (like turning a book page). Keep the <b>&#8593; TOP EDGE</b> pointing UP so the blank side faces forward.',
+      '<b>Step 3:</b> Place the flipped stack into the <b>rear paper feeder</b> (blank side facing YOU), then click <b>Print Back Side</b>.'
+    ];
+
+    function setDuplexStep(stepIdx) {
+      duplexAnimStepIdx = stepIdx % 3;
+      const stage = document.getElementById('duplexAnimStage');
+      const desc = document.getElementById('duplexStepDesc');
+      if (stage) {
+        stage.classList.remove('duplex-step-0', 'duplex-step-1', 'duplex-step-2');
+        stage.classList.add(`duplex-step-${duplexAnimStepIdx}`);
+      }
+      if (desc) desc.innerHTML = DUPLEX_STEP_DESCS[duplexAnimStepIdx];
+      for (let i = 0; i < 3; i++) {
+        const tab = document.getElementById(`dStepTab${i}`);
+        if (tab) tab.classList.toggle('active', i === duplexAnimStepIdx);
+      }
+    }
+
+    function openDuplexAnimModal(isOddPages = false) {
+      const modal = document.getElementById('duplexAnimModal');
+      const oddAlert = document.getElementById('duplexOddAlert');
+      if (oddAlert) oddAlert.classList.toggle('hidden', !isOddPages);
+      if (modal) modal.classList.remove('hidden');
+      setDuplexStep(0);
+      if (duplexAnimTimer) clearInterval(duplexAnimTimer);
+      duplexAnimTimer = setInterval(() => {
+        setDuplexStep((duplexAnimStepIdx + 1) % 3);
+      }, 2800);
+    }
+
+    function closeDuplexAnimModal() {
+      const modal = document.getElementById('duplexAnimModal');
+      if (modal) modal.classList.add('hidden');
+      if (duplexAnimTimer) {
+        clearInterval(duplexAnimTimer);
+        duplexAnimTimer = null;
+      }
+    }
+
+    async function startDuplexBack(jobId) {
+      if (!currentUser) return;
+      try {
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch(`/api/jobs/${jobId}/start-duplex-back`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${idToken}` }
+        });
+        const data = await res.json();
+        if (res.ok) {
+          refreshStatus();
+        } else {
+          alert(data.error || 'Could not start Side 2.');
+        }
+      } catch (e) {
+        alert('Network error starting Side 2.');
+      }
+    }
+
+    async function skipDuplexBack(jobId) {
+      if (!currentUser) return;
+      try {
+        const idToken = await currentUser.getIdToken();
+        await fetch(`/api/jobs/${jobId}/skip-duplex-back`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${idToken}` }
+        });
+        refreshStatus();
+      } catch (e) {}
     }
 
     function dismissFailedJobBanner(jobId) {
@@ -1590,7 +1806,49 @@
         return;
       }
       const isColor = document.getElementById('color').value !== 'Gray';
-      if (isColor && Array.isArray(detectedSheetPcts) && detectedSheetPcts.length === sheetsPerCopy) {
+      const isDouble = (document.getElementById('printSides')?.value === 'double') && !isSpecialCardPreset && sheetsPerCopy >= 2;
+      if (isDouble) {
+        const doubleSheetsPerCopy = Math.floor(sheetsPerCopy / 2);
+        const totalDoubleSheets = doubleSheetsPerCopy * copies;
+        const physSheets = (Math.ceil(sheetsPerCopy / 2)) * copies;
+        const bwDoubleRate = (totalDoubleSheets === 1) ? rateBwDoubleOneSheetBdt : rateBwDoubleBdt;
+        if (isColor && Array.isArray(detectedSheetPcts) && detectedSheetPcts.length === sheetsPerCopy) {
+          let rawOneCopy = 0;
+          let hasAnyColorSheet = false;
+          for (let i = 0; i < detectedSheetPcts.length; i += 2) {
+            const hasBack = (i + 1) < detectedSheetPcts.length;
+            const pct1 = detectedSheetPcts[i];
+            const isC1 = pct1 > 0.08;
+            if (!hasBack) {
+              if (isC1) hasAnyColorSheet = true;
+              rawOneCopy += isC1 ? getTierCostByPct(pct1, false) : rateBwBdt;
+            } else {
+              const pct2 = detectedSheetPcts[i + 1];
+              const isC2 = pct2 > 0.08;
+              if (isC1 || isC2) {
+                hasAnyColorSheet = true;
+                const c1 = isC1 ? getTierCostByPct(pct1, false) : rateBwBdt;
+                const c2 = isC2 ? getTierCostByPct(pct2, false) : rateBwBdt;
+                rawOneCopy += Math.max(0, c1 + c2 - 1);
+              } else {
+                rawOneCopy += bwDoubleRate * 2;
+              }
+            }
+          }
+          const cost = Math.round(rawOneCopy * copies);
+          const rateNote = hasAnyColorSheet ? 'Color -1 BDT/sheet' : `B&W ${bwDoubleRate} BDT/side`;
+          document.getElementById('estText').textContent = `Double-Sided: ${sheets} sides → ${physSheets} physical sheet(s) (${rateNote})`;
+          document.getElementById('estCost').textContent = `${cost} BDT`;
+        } else {
+          const trailingSingleSides = (sheetsPerCopy % 2) * copies;
+          const rawTotal = isColor
+            ? (totalDoubleSheets * Math.max(0, 3 + 3 - 1)) + (trailingSingleSides * 3)
+            : (totalDoubleSheets * 2 * bwDoubleRate) + (trailingSingleSides * rateBwBdt);
+          const cost = Math.round(rawTotal);
+          document.getElementById('estText').textContent = `Double-Sided: ${sheets} sides → ${physSheets} sheet(s) (${isColor ? 'Color -1 BDT/sheet' : `${bwDoubleRate} BDT/side`})`;
+          document.getElementById('estCost').textContent = `${cost} BDT`;
+        }
+      } else if (isColor && Array.isArray(detectedSheetPcts) && detectedSheetPcts.length === sheetsPerCopy) {
         const cSheets = (detectedColorSheets || 0) * copies;
         const bSheets = (detectedBwSheets || 0) * copies;
         const rawOneCopy = detectedSheetPcts.reduce((acc, pct) => acc + getTierCostByPct(pct, false), 0);
@@ -2775,7 +3033,8 @@
             prevJobStatuses[j.id] = j.status;
           }
           const activeJob = data.jobs.find(j => j.status === 'printing' || j.status === 'queued' || j.status === 'awaiting_admin');
-          const failedJob = !activeJob && data.jobs.find(j => j.status === 'failed' && j.canRetry !== false && !dismissedFailedJobIds.has(j.id));
+          const duplexReadyJob = !activeJob && data.jobs.find(j => j.status === 'awaiting_duplex');
+          const failedJob = !activeJob && !duplexReadyJob && data.jobs.find(j => j.status === 'failed' && j.canRetry !== false && !dismissedFailedJobIds.has(j.id));
           if (activeJob) {
             liveBanner.classList.remove('hidden');
             liveBanner.style.borderColor = 'rgba(59,130,246,0.45)';
@@ -2793,6 +3052,14 @@
             document.getElementById('liveJobEta').innerHTML = activeJob.status === 'awaiting_admin' ? 'Telegram alert sent' : etaLabel;
             document.getElementById('liveJobBarFill').style.background = 'linear-gradient(90deg, #3b82f6, #22c55e)';
             document.getElementById('liveJobBarFill').style.width = `${pct}%`;
+          } else if (duplexReadyJob) {
+            liveBanner.classList.remove('hidden');
+            liveBanner.style.borderColor = 'rgba(34,197,94,0.6)';
+            const oddWarn = duplexReadyJob.duplexOddTrailing ? ' • ⚠️ Remove top sheet (odd pages)!' : '';
+            document.getElementById('liveJobTitle').textContent = `🔄 Side 1 Done! Flip & re-insert paper for "${duplexReadyJob.name}"${oddWarn}`;
+            document.getElementById('liveJobEta').innerHTML = `<button type="button" class="btn-ghost" style="padding:3px 9px;font-size:11.5px;border-color:#93c5fd;color:#93c5fd;" onclick="openDuplexAnimModal(${Boolean(duplexReadyJob.duplexOddTrailing)})">&#9654; Flip Guide</button> <button type="button" class="btn-ghost" style="padding:3px 10px;font-size:11.5px;border-color:#22c55e;color:#4ade80;font-weight:700;margin-left:4px;" onclick="startDuplexBack('${duplexReadyJob.id}')">&#128424; Print Side 2</button> <button type="button" class="btn-ghost" style="padding:3px 7px;font-size:11px;margin-left:4px;" onclick="skipDuplexBack('${duplexReadyJob.id}')">Skip</button>`;
+            document.getElementById('liveJobBarFill').style.background = 'linear-gradient(90deg, #22c55e, #38bdf8)';
+            document.getElementById('liveJobBarFill').style.width = '50%';
           } else if (failedJob) {
             liveBanner.classList.remove('hidden');
             liveBanner.style.borderColor = 'rgba(248,113,113,0.55)';
@@ -2832,6 +3099,9 @@
             } else if (j.status === 'printing' && jobWaitHistory[j.id] && jobWaitHistory[j.id].hadWait) {
               waitNote = `<div style="font-size:11px;color:#4ade80;margin-top:3px;">Done, your job started!</div>`;
             }
+            const duplexBtns = (j.status === 'awaiting_duplex')
+              ? ` <button class="btn-ghost" style="padding:2px 8px;font-size:11px;margin-left:4px;border-color:#22c55e;color:#4ade80;font-weight:600;" onclick="startDuplexBack('${j.id}')">&#128424; Print Side 2</button><button class="btn-ghost" style="padding:2px 7px;font-size:11px;margin-left:3px;" onclick="openDuplexAnimModal(${Boolean(j.duplexOddTrailing)})">Guide</button>`
+              : '';
             const releaseBtn = (isAdmin && j.status === 'awaiting_admin')
               ? ` <button class="btn-ghost" style="padding:2px 8px;font-size:11px;margin-left:4px;border-color:#22c55e;color:#4ade80;" onclick="releaseJob('${j.id}')">Start Print</button>`
               : '';
@@ -2849,7 +3119,7 @@
                 <td><span class="pill ${isColor ? 'pill-color' : 'pill-bw'}">${j.colorMode || 'Color'}</span></td>
                 <td>${j.totalPages || 1}</td>
                 <td style="color:#fbbf24;font-weight:600;">${costStr}</td>
-                <td><span class="pill pill-status">${statusText}</span>${releaseBtn}${retryBtn}${cancelBtn}${waitNote}</td>
+                <td><span class="pill pill-status">${statusText}</span>${duplexBtns}${releaseBtn}${retryBtn}${cancelBtn}${waitNote}</td>
                 <td style="color:#94a3b8;font-size:12px;">${timeStr}</td>
               </tr>`;
             }
@@ -2858,7 +3128,7 @@
               <td><span class="pill ${isColor ? 'pill-color' : 'pill-bw'}">${j.colorMode || 'Color'}</span></td>
               <td>${j.totalPages || 1}</td>
               <td style="color:#fbbf24;font-weight:600;">${costStr}</td>
-              <td><span class="pill pill-status">${statusText}</span>${releaseBtn}${retryBtn}${cancelBtn}${waitNote}</td>
+              <td><span class="pill pill-status">${statusText}</span>${duplexBtns}${releaseBtn}${retryBtn}${cancelBtn}${waitNote}</td>
               <td style="color:#94a3b8;font-size:12px;">${timeStr}</td>
             </tr>`;
           }).join('');
@@ -2901,6 +3171,7 @@
       form.append('orientation', document.getElementById('orientation').value);
       form.append('pageMode', pageMode);
       form.append('customPages', customPages);
+      form.append('printSides', document.getElementById('printSides')?.value || 'single');
       form.append('pageOrder', document.getElementById('pageOrder').value);
       form.append('photocopy', document.getElementById('photocopyMode').checked ? 'true' : 'false');
       form.append('cropMargins', document.getElementById('cropMargins').checked ? 'true' : 'false');
@@ -2946,7 +3217,9 @@
             ? (data.awaitingReason === 'unauthorized'
                 ? `Sent "${data.job.name}" (${data.job.costBdt} BDT) to Admin for approval. It will start printing as soon as Admin approves.`
                 : `Sent "${data.job.name}" (${data.job.costBdt} BDT) to Admin. You'll see it start once Admin loads Photo Glossy paper.`)
-            : `Queued "${data.job.name}" (${data.job.totalPages} sheet(s) ${data.job.colorMode} = ${data.job.costBdt} BDT). Printing shortly.`;
+            : (data.isDoubleSided
+                ? `Double-Sided Side 1 queued (${data.job.costBdt} BDT total). When Side 1 finishes, flip the paper & click "Print Side 2" in the top banner!`
+                : `Queued "${data.job.name}" (${data.job.totalPages} sheet(s) ${data.job.colorMode} = ${data.job.costBdt} BDT). Printing shortly.`);
           refreshStatus();
         } else {
           msg.className = 'msg-err';

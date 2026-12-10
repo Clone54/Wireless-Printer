@@ -501,6 +501,8 @@ const PRINT_TOKEN = process.env.PRINT_TOKEN || 'changeme123';
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || 'firozahmedshoykot44@gmail.com').toLowerCase();
 let rateColorBdt = 4;
 let rateBwBdt = 3;
+let rateBwDoubleBdt = 2.5;         // B&W double-sided (2+ double-sided sheets)
+let rateBwDoubleOneSheetBdt = 3;   // B&W double-sided (only 1 double-sided sheet)
 let rateColorT1Bdt = 2.5; // 0-5% color
 let rateColorT2Bdt = 3;   // 6-10% color
 let rateColorT3Bdt = 4;   // 10-15% color
@@ -510,6 +512,8 @@ function getCurrentRatesObj() {
   return {
     colorBdt: rateColorBdt,
     bwBdt: rateBwBdt,
+    bwDoubleBdt: rateBwDoubleBdt,
+    bwDoubleOneSheetBdt: rateBwDoubleOneSheetBdt,
     t1Bdt: rateColorT1Bdt,
     t2Bdt: rateColorT2Bdt,
     t3Bdt: rateColorT3Bdt,
@@ -564,7 +568,7 @@ const memoryUserDues = {};
 const dbCache = {
   loaded: false,
   lastAttemptMs: 0,
-  rates: { colorBdt: 4, bwBdt: 3, t1Bdt: 2.5, t2Bdt: 3, t3Bdt: 4, t4Bdt: 5 },
+  rates: { colorBdt: 4, bwBdt: 3, bwDoubleBdt: 2.5, bwDoubleOneSheetBdt: 3, t1Bdt: 2.5, t2Bdt: 3, t3Bdt: 4, t4Bdt: 5 },
   summary: { totalJobs: 0, totalPages: 0, colorPages: 0, bwPages: 0 },
   users: {},
   jobs: []
@@ -599,6 +603,8 @@ async function ensureDbCacheLoaded() {
       const rd = rateDoc.data();
       if (typeof rd.colorBdt === 'number' && rd.colorBdt >= 0) rateColorBdt = rd.colorBdt;
       if (typeof rd.bwBdt === 'number' && rd.bwBdt >= 0) rateBwBdt = rd.bwBdt;
+      if (typeof rd.bwDoubleBdt === 'number' && rd.bwDoubleBdt >= 0) rateBwDoubleBdt = rd.bwDoubleBdt;
+      if (typeof rd.bwDoubleOneSheetBdt === 'number' && rd.bwDoubleOneSheetBdt >= 0) rateBwDoubleOneSheetBdt = rd.bwDoubleOneSheetBdt;
       if (typeof rd.t1Bdt === 'number' && rd.t1Bdt >= 0) rateColorT1Bdt = rd.t1Bdt;
       if (typeof rd.t2Bdt === 'number' && rd.t2Bdt >= 0) rateColorT2Bdt = rd.t2Bdt;
       if (typeof rd.t3Bdt === 'number' && rd.t3Bdt >= 0) rateColorT3Bdt = rd.t3Bdt;
@@ -4751,14 +4757,18 @@ app.post('/api/admin/rates', requireGoogleUser, express.json(), async (req, res)
     return res.status(403).json({ error: 'Only Admin can change pricing rates' });
   }
   const b = Number(req.body && req.body.bwBdt);
+  const bd = Number(req.body && req.body.bwDoubleBdt !== undefined ? req.body.bwDoubleBdt : rateBwDoubleBdt);
+  const bdo = Number(req.body && req.body.bwDoubleOneSheetBdt !== undefined ? req.body.bwDoubleOneSheetBdt : rateBwDoubleOneSheetBdt);
   const t1 = Number(req.body && req.body.t1Bdt !== undefined ? req.body.t1Bdt : rateColorT1Bdt);
   const t2 = Number(req.body && req.body.t2Bdt !== undefined ? req.body.t2Bdt : rateColorT2Bdt);
   const t3 = Number(req.body && req.body.t3Bdt !== undefined ? req.body.t3Bdt : (req.body && req.body.colorBdt !== undefined ? req.body.colorBdt : rateColorT3Bdt));
   const t4 = Number(req.body && req.body.t4Bdt !== undefined ? req.body.t4Bdt : rateColorT4Bdt);
-  if ([b, t1, t2, t3, t4].some(v => !Number.isFinite(v) || v < 0 || v > 500)) {
+  if ([b, bd, bdo, t1, t2, t3, t4].some(v => !Number.isFinite(v) || v < 0 || v > 500)) {
     return res.status(400).json({ error: 'Invalid rates. Enter values between 0 and 500 BDT.' });
   }
   rateBwBdt = Math.round(b * 100) / 100;
+  rateBwDoubleBdt = Math.round(bd * 100) / 100;
+  rateBwDoubleOneSheetBdt = Math.round(bdo * 100) / 100;
   rateColorT1Bdt = Math.round(t1 * 100) / 100;
   rateColorT2Bdt = Math.round(t2 * 100) / 100;
   rateColorT3Bdt = Math.round(t3 * 100) / 100;
@@ -5021,6 +5031,7 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
     ? parseInt(req.body.pagesPerSheet, 10)
     : 1;
   const orientation = req.body.orientation === 'landscape' ? 'landscape' : 'portrait';
+  const reqPrintSides = req.body.printSides === 'double' ? 'double' : 'single';
   const pageOrder = req.body.pageOrder === 'normal' ? 'normal' : 'reverse';
   const pageMode = req.body.pageMode || 'all';
   const customPages = String(req.body.customPages || '').replace(/[^0-9,\-]/g, '');
@@ -5148,12 +5159,15 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
   const sheetsPerCopy = Math.ceil(selectedPages / activePagesPerSheet);
   const totalPages = sheetsPerCopy * copies;
 
+  const isDoubleSided = (reqPrintSides === 'double' && layoutPreset !== 'id_card' && !isPassportPreset && sheetsPerCopy >= 2 && ext === '.pdf');
+  const effectivePageOrder = isDoubleSided ? 'normal' : pageOrder;
+
   // Smart Color Detection: even if user selects Color, colorless sheets are billed & printed as B&W
   const sheetGroupsAll = [];
   for (let i = 0; i < selectedPageList.length; i += activePagesPerSheet) {
     sheetGroupsAll.push(selectedPageList.slice(i, i + activePagesPerSheet));
   }
-  if (pageOrder === 'reverse') sheetGroupsAll.reverse();
+  if (effectivePageOrder === 'reverse') sheetGroupsAll.reverse();
 
   let sheetColorPcts = sheetGroupsAll.map(() => 0);
   if (!isGray) {
@@ -5183,83 +5197,83 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
         ? `Mixed (${colorSheets}C+${bwSheets}B)`
         : (colorSheets > 0 ? 'Color' : 'B&W'));
   const effectiveInk = isPhotoGlossyPassport ? 'COLOR' : ((colorSheets === 0) ? 'MONO' : ink);
-  const rawSheetCostPerCopy = sheetColorPcts.reduce((sum, pct) => sum + getTierCostByColorPct(pct, isGray), 0);
-  const costBdt = isPhotoGlossyPassport
-    ? Math.round(photoCountPerSheet * copies * 6)
-    : Math.round(rawSheetCostPerCopy * copies);
   const devInfo = parseDeviceInfo(req);
-
-  const baseCupsOpts = [
-    '-o', `PageSize=${paper}`,
-    '-o', `media=${paper}`,
-    '-o', `Ink=${effectiveInk}`,
-    '-o', `MediaType=${quality}`,
-    '-o', 'fit-to-page'
-  ];
-  if (orientation === 'landscape') baseCupsOpts.push('-o', 'landscape');
-  if (pageOrder === 'reverse') baseCupsOpts.push('-o', 'outputorder=reverse');
-  if (activePagesPerSheet > 1) baseCupsOpts.push('-o', `number-up=${activePagesPerSheet}`);
-
-  const cupsOpts = [...baseCupsOpts];
-  if (activePageMode === 'odd') cupsOpts.push('-o', 'page-set=odd');
-  else if (activePageMode === 'even') cupsOpts.push('-o', 'page-set=even');
-  else if (activePageMode === 'custom' && activeCustomPages) cupsOpts.push('-o', `page-ranges=${activeCustomPages}`);
-
-  const optsStr = `PageSize=${paper} media=${paper} Ink=${ink} MediaType=${quality} fit-to-page`;
   const envVars = { PPD: PPD_PATH, PRINTER: 'epson_l3210', CUPS_SERVERROOT: '/etc/cups' };
 
-  try {
+  async function buildChunksForSheetIndices(indices, subJobId, subOutPath, subPageOrder) {
+    const orderedIndices = subPageOrder === 'reverse' ? [...indices].reverse() : [...indices];
+    const subSheetIsColor = orderedIndices.map(idx => sheetIsColor[idx]);
+    const subColorSheets = subSheetIsColor.filter(Boolean).length;
+    const subBwSheets = subSheetIsColor.length - subColorSheets;
+    const subInk = (subColorSheets === 0) ? 'MONO' : ink;
+    const subHasMixed = (ext === '.pdf' && subColorSheets > 0 && subBwSheets > 0 && orderedIndices.length > 1);
+
+    const flatAllPages = [];
+    for (const idx of orderedIndices) {
+      for (const p of sheetGroupsAll[idx]) flatAllPages.push(p);
+    }
+    flatAllPages.sort((a, b) => a - b);
+
+    const singleOpts = [
+      '-o', `PageSize=${paper}`,
+      '-o', `media=${paper}`,
+      '-o', `Ink=${subInk}`,
+      '-o', `MediaType=${quality}`,
+      '-o', 'fit-to-page'
+    ];
+    if (orientation === 'landscape') singleOpts.push('-o', 'landscape');
+    if (subPageOrder === 'reverse') singleOpts.push('-o', 'outputorder=reverse');
+    if (activePagesPerSheet > 1) singleOpts.push('-o', `number-up=${activePagesPerSheet}`);
+    if (isDoubleSided || activePageMode === 'custom') {
+      singleOpts.push('-o', `page-ranges=${flatAllPages.join(',')}`);
+    } else if (activePageMode === 'odd') {
+      singleOpts.push('-o', 'page-set=odd');
+    } else if (activePageMode === 'even') {
+      singleOpts.push('-o', 'page-set=even');
+    }
+
+    const optsStr = `PageSize=${paper} media=${paper} Ink=${subInk} MediaType=${quality} fit-to-page`;
     const { finalBuf, diagLog } = await renderEscprBuffer({
-      inputPath, ext, originalName, paper, cupsOpts, copies, optsStr, envVars
+      inputPath, ext, originalName, paper, cupsOpts: singleOpts, copies, optsStr, envVars
     });
-
     console.log('[CUPS Pipeline]', diagLog);
-
     if (!isValidEscpr(finalBuf)) {
-      cleanup();
-      return res.status(500).json({ error: `Safety block (no paper wasted). Diagnostics: ${diagLog}` });
+      throw new Error(`Safety block (no paper wasted). Diagnostics: ${diagLog}`);
     }
 
     let chunks = [];
     let totalSize = finalBuf.length;
-
-    // Automatic Threshold-Based Page Chunking:
-    // If <= 6.5 MB, keep as 1 single continuous file (zero extra pauses).
-    // If > 6.5 MB on a multi-sheet PDF, split into ~3.5 MB sub-chunks so every chunk fits 100% in ESP32-S3 PSRAM!
-    const hasMixedRuns = (ext === '.pdf' && colorSheets > 0 && bwSheets > 0 && sheetsPerCopy > 1);
-    if (hasMixedRuns || (ext === '.pdf' && finalBuf.length > PSRAM_CHUNK_THRESHOLD && sheetsPerCopy > 1)) {
-      const avgSheetBytes = Math.ceil(finalBuf.length / totalPages);
+    const subTotalPages = orderedIndices.length * copies;
+    if (subHasMixed || (ext === '.pdf' && finalBuf.length > PSRAM_CHUNK_THRESHOLD && orderedIndices.length > 1)) {
+      const avgSheetBytes = Math.ceil(finalBuf.length / Math.max(1, subTotalPages));
       const maxSheetsPerChunk = Math.max(1, Math.floor(3800000 / Math.max(1, avgSheetBytes)));
-      const pagesPerChunk = maxSheetsPerChunk * pagesPerSheet;
-
-      const sheetsPerGroup = Math.max(1, Math.floor(pagesPerChunk / pagesPerSheet));
-      const chunkPageBatches = [];
+      const chunkBatches = [];
       let curBatch = [];
       let curInk = null;
-      for (let i = 0; i < sheetGroupsAll.length; i++) {
-        const sInk = sheetIsColor[i] ? 'COLOR' : 'MONO';
-        if (curBatch.length > 0 && ((hasMixedRuns && sInk !== curInk) || curBatch.length >= sheetsPerGroup)) {
-          chunkPageBatches.push({ groups: curBatch, ink: curInk });
+      for (let k = 0; k < orderedIndices.length; k++) {
+        const sInk = subSheetIsColor[k] ? 'COLOR' : 'MONO';
+        if (curBatch.length > 0 && ((subHasMixed && sInk !== curInk) || curBatch.length >= maxSheetsPerChunk)) {
+          chunkBatches.push({ groups: curBatch, ink: curInk });
           curBatch = [];
         }
         curInk = sInk;
-        curBatch.push(sheetGroupsAll[i]);
+        curBatch.push(sheetGroupsAll[orderedIndices[k]]);
       }
-      if (curBatch.length > 0) chunkPageBatches.push({ groups: curBatch, ink: curInk });
+      if (curBatch.length > 0) chunkBatches.push({ groups: curBatch, ink: curInk });
 
       totalSize = 0;
       let chunkSuccess = true;
       for (let c = 0; c < copies && chunkSuccess; c++) {
-        for (let bIdx = 0; bIdx < chunkPageBatches.length; bIdx++) {
-          const batchObj = chunkPageBatches[bIdx];
-          const groupSlice = pageOrder === 'reverse' ? [...batchObj.groups].reverse() : batchObj.groups;
+        for (let bIdx = 0; bIdx < chunkBatches.length; bIdx++) {
+          const batchObj = chunkBatches[bIdx];
+          const groupSlice = subPageOrder === 'reverse' ? [...batchObj.groups].reverse() : batchObj.groups;
           const flatPages = [];
           for (const g of groupSlice) {
             for (const p of g) flatPages.push(p);
           }
           flatPages.sort((a, b) => a - b);
           const rangeSpec = flatPages.join(',');
-          const chunkInk = batchObj.ink || effectiveInk;
+          const chunkInk = batchObj.ink || subInk;
           const chunkOpts = [
             '-o', `PageSize=${paper}`,
             '-o', `media=${paper}`,
@@ -5268,8 +5282,8 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
             '-o', 'fit-to-page'
           ];
           if (orientation === 'landscape') chunkOpts.push('-o', 'landscape');
-          if (pageOrder === 'reverse') chunkOpts.push('-o', 'outputorder=reverse');
-          if (pagesPerSheet > 1) chunkOpts.push('-o', `number-up=${pagesPerSheet}`);
+          if (subPageOrder === 'reverse') chunkOpts.push('-o', 'outputorder=reverse');
+          if (activePagesPerSheet > 1) chunkOpts.push('-o', `number-up=${activePagesPerSheet}`);
           chunkOpts.push('-o', `page-ranges=${rangeSpec}`);
           const chunkOptsStr = `PageSize=${paper} media=${paper} Ink=${chunkInk} MediaType=${quality} fit-to-page`;
           const cRes = await renderEscprBuffer({
@@ -5280,29 +5294,174 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
             break;
           }
           const cIdx = chunks.length;
-          const cPath = path.join(JOBS_DIR, `${jobId}_c${cIdx}.prn`);
+          const cPath = path.join(JOBS_DIR, `${subJobId}_c${cIdx}.prn`);
           fs.writeFileSync(cPath, cRes.finalBuf);
           chunks.push({ index: cIdx, filePath: cPath, size: cRes.finalBuf.length });
           totalSize += cRes.finalBuf.length;
         }
       }
-
       if (!chunkSuccess || chunks.length === 0) {
         for (const ch of chunks) {
           if (fs.existsSync(ch.filePath)) fs.unlink(ch.filePath, () => {});
         }
         chunks = [];
-        fs.writeFileSync(outPath, finalBuf);
-        chunks.push({ index: 0, filePath: outPath, size: finalBuf.length });
+        fs.writeFileSync(subOutPath, finalBuf);
+        chunks.push({ index: 0, filePath: subOutPath, size: finalBuf.length });
         totalSize = finalBuf.length;
       } else {
-        console.log(`[Chunker] Split large job ${jobId} (${(finalBuf.length / 1048576).toFixed(2)} MB) into ${chunks.length} PSRAM-safe chunks`);
+        console.log(`[Chunker] Split large job ${subJobId} (${(finalBuf.length / 1048576).toFixed(2)} MB) into ${chunks.length} PSRAM-safe chunks`);
       }
     } else {
-      fs.writeFileSync(outPath, finalBuf);
-      chunks.push({ index: 0, filePath: outPath, size: finalBuf.length });
+      fs.writeFileSync(subOutPath, finalBuf);
+      chunks.push({ index: 0, filePath: subOutPath, size: finalBuf.length });
+    }
+    return { chunks, totalSize, colorSheets: subColorSheets * copies, bwSheets: subBwSheets * copies, totalPages: subTotalPages };
+  }
+
+  try {
+    if (isDoubleSided) {
+      const frontIndices = [];
+      const backIndices = [];
+      for (let i = 0; i < sheetGroupsAll.length; i++) {
+        if (i % 2 === 0) frontIndices.push(i);
+        else backIndices.push(i);
+      }
+      const totalDoubleSheets = backIndices.length * copies;
+      const bwDoubleRate = (totalDoubleSheets === 1) ? rateBwDoubleOneSheetBdt : rateBwDoubleBdt;
+      let pass1RawPerCopy = 0;
+      let pass2RawPerCopy = 0;
+      for (let i = 0; i < sheetGroupsAll.length; i += 2) {
+        const hasBack = (i + 1) < sheetGroupsAll.length;
+        if (!hasBack) {
+          pass1RawPerCopy += sheetIsColor[i] ? getTierCostByColorPct(sheetColorPcts[i], false) : rateBwBdt;
+        } else if (sheetIsColor[i] || sheetIsColor[i + 1]) {
+          // Color double-sided physical sheet: always 1 BDT less than the sum of both sides' normal cost
+          const cFront = sheetIsColor[i] ? getTierCostByColorPct(sheetColorPcts[i], false) : rateBwBdt;
+          const cBack = sheetIsColor[i + 1] ? getTierCostByColorPct(sheetColorPcts[i + 1], false) : rateBwBdt;
+          const sheetTotal = Math.max(0, cFront + cBack - 1);
+          pass1RawPerCopy += cFront;
+          pass2RawPerCopy += Math.max(0, sheetTotal - cFront);
+        } else {
+          // Pure B&W double-sided sheet
+          pass1RawPerCopy += bwDoubleRate;
+          pass2RawPerCopy += bwDoubleRate;
+        }
+      }
+      const totalCostBdt = Math.round((pass1RawPerCopy + pass2RawPerCopy) * copies);
+      const pass1CostBdt = Math.round(pass1RawPerCopy * copies);
+      const pass2CostBdt = Math.max(0, totalCostBdt - pass1CostBdt);
+
+      const backJobId = crypto.randomBytes(6).toString('hex');
+      const backOutPath = path.join(JOBS_DIR, `${backJobId}.prn`);
+      const pass1Res = await buildChunksForSheetIndices(frontIndices, jobId, outPath, 'normal');
+      const pass2Res = await buildChunksForSheetIndices(backIndices, backJobId, backOutPath, 'normal');
+
+      cleanup();
+
+      const isAuthorized = req.user.isAdmin || Boolean((dbCache.users[req.user.uid] || {}).authorized);
+      const pass1Status = !isAuthorized ? 'awaiting_admin' : ((scheduledFor > (Date.now() + 10000)) ? 'scheduled' : 'queued');
+      const duplexOddTrailing = (sheetGroupsAll.length % 2 === 1);
+
+      const pass1Job = {
+        id: jobId,
+        uid: req.user.uid,
+        userEmail: req.user.email,
+        userName: req.user.name,
+        name: `${originalName} (Side 1/2)`,
+        source: 'Web/Phone',
+        device: devInfo.device,
+        ip: devInfo.ip,
+        colorMode: (pass1Res.colorSheets > 0 && pass1Res.bwSheets > 0) ? `Mixed (${pass1Res.colorSheets}C+${pass1Res.bwSheets}B)` : (pass1Res.colorSheets > 0 ? 'Color' : 'B&W (Duplex)'),
+        colorSheets: pass1Res.colorSheets,
+        bwSheets: pass1Res.bwSheets,
+        pagesPerCopy: frontIndices.length,
+        pagesPerSheet: activePagesPerSheet,
+        copies,
+        totalPages: pass1Res.totalPages,
+        costBdt: pass1CostBdt,
+        paper,
+        orientation,
+        quality,
+        pageMode,
+        customPages,
+        printSides: 'double',
+        duplexPass: 1,
+        duplexBackJobId: backJobId,
+        duplexTotalSheets: sheetGroupsAll.length,
+        duplexOddTrailing,
+        size: pass1Res.totalSize,
+        chunks: pass1Res.chunks,
+        currentChunk: 0,
+        status: pass1Status,
+        scheduledFor: (scheduledFor > (Date.now() + 10000)) ? scheduledFor : 0,
+        scheduleLabel,
+        createdAt: new Date().toISOString(),
+        filePath: pass1Res.chunks[0].filePath
+      };
+
+      const pass2Job = {
+        id: backJobId,
+        uid: req.user.uid,
+        userEmail: req.user.email,
+        userName: req.user.name,
+        name: `${originalName} (Side 2/2)`,
+        source: 'Web/Phone',
+        device: devInfo.device,
+        ip: devInfo.ip,
+        colorMode: (pass2Res.colorSheets > 0 && pass2Res.bwSheets > 0) ? `Mixed (${pass2Res.colorSheets}C+${pass2Res.bwSheets}B)` : (pass2Res.colorSheets > 0 ? 'Color' : 'B&W (Duplex)'),
+        colorSheets: pass2Res.colorSheets,
+        bwSheets: pass2Res.bwSheets,
+        pagesPerCopy: backIndices.length,
+        pagesPerSheet: activePagesPerSheet,
+        copies,
+        totalPages: pass2Res.totalPages,
+        costBdt: pass2CostBdt,
+        paper,
+        orientation,
+        quality,
+        pageMode,
+        customPages,
+        printSides: 'double',
+        duplexPass: 2,
+        duplexFrontJobId: jobId,
+        duplexTotalSheets: sheetGroupsAll.length,
+        duplexOddTrailing,
+        size: pass2Res.totalSize,
+        chunks: pass2Res.chunks,
+        currentChunk: 0,
+        status: 'awaiting_duplex',
+        scheduledFor: 0,
+        scheduleLabel: '',
+        createdAt: new Date().toISOString(),
+        filePath: pass2Res.chunks[0].filePath
+      };
+
+      jobs.push(pass1Job);
+      jobs.push(pass2Job);
+      await saveJobToFirestore(pass1Job);
+      await saveJobToFirestore(pass2Job);
+      if (pass1Status === 'awaiting_admin') {
+        sendAdminTelegram(pass1Job, 'Unauthorized User').catch(() => {});
+        sendAdminBrevoEmail(pass1Job).catch(() => {});
+      }
+      console.log(`[Queue] Duplex Job ${jobId} (Side 1) + ${backJobId} (Side 2) by ${req.user.email} (${totalPages} sides, ${totalCostBdt} BDT)`);
+      return res.json({
+        ok: true,
+        isDoubleSided: true,
+        awaitingAdmin: pass1Status === 'awaiting_admin',
+        awaitingReason: pass1Status === 'awaiting_admin' ? 'unauthorized' : null,
+        job: { id: pass1Job.id, name: pass1Job.name, size: pass1Job.size, totalPages: pass1Job.totalPages, colorSheets: pass1Job.colorSheets, bwSheets: pass1Job.bwSheets, colorMode: pass1Job.colorMode, costBdt: totalCostBdt, status: pass1Job.status },
+        backJob: { id: pass2Job.id, name: pass2Job.name, totalPages: pass2Job.totalPages, costBdt: pass2Job.costBdt, status: pass2Job.status, duplexOddTrailing }
+      });
     }
 
+    const rawSheetCostPerCopy = sheetColorPcts.reduce((sum, pct) => sum + getTierCostByColorPct(pct, isGray), 0);
+    const costBdt = isPhotoGlossyPassport
+      ? Math.round(photoCountPerSheet * copies * 6)
+      : Math.round(rawSheetCostPerCopy * copies);
+
+    const allIndices = sheetGroupsAll.map((_, idx) => idx);
+    const singleRes = await buildChunksForSheetIndices(allIndices, jobId, outPath, pageOrder);
     cleanup();
 
     const job = {
@@ -5318,7 +5477,7 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
       colorSheets,
       bwSheets,
       pagesPerCopy: sheetsPerCopy,
-      pagesPerSheet,
+      pagesPerSheet: activePagesPerSheet,
       copies,
       totalPages,
       costBdt,
@@ -5327,14 +5486,15 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
       quality,
       pageMode,
       customPages,
-      size: totalSize,
-      chunks,
+      printSides: 'single',
+      size: singleRes.totalSize,
+      chunks: singleRes.chunks,
       currentChunk: 0,
       status: (isPhotoGlossyPassport || !(req.user.isAdmin || Boolean((dbCache.users[req.user.uid] || {}).authorized))) ? 'awaiting_admin' : ((scheduledFor > (Date.now() + 10000)) ? 'scheduled' : 'queued'),
       scheduledFor: (scheduledFor > (Date.now() + 10000)) ? scheduledFor : 0,
       scheduleLabel,
       createdAt: new Date().toISOString(),
-      filePath: chunks[0].filePath
+      filePath: singleRes.chunks[0].filePath
     };
     const needsAdminApproval = (job.status === 'awaiting_admin');
     jobs.push(job);
@@ -5344,7 +5504,7 @@ app.post('/api/print-file', requireGoogleUser, upload.fields([{ name: 'file', ma
       sendAdminTelegram(job, reason).catch(() => {});
       sendAdminBrevoEmail(job).catch(() => {});
     }
-    console.log(`[Queue] Job ${jobId} (${job.status}) by ${req.user.email} (${totalPages}p ${effectiveColorMode}, ${costBdt} BDT, ${chunks.length} chunk(s))`);
+    console.log(`[Queue] Job ${jobId} (${job.status}) by ${req.user.email} (${totalPages}p ${effectiveColorMode}, ${costBdt} BDT, ${singleRes.chunks.length} chunk(s))`);
     return res.json({ ok: true, awaitingAdmin: needsAdminApproval, awaitingReason: isPhotoGlossyPassport ? 'photo_glossy' : (needsAdminApproval ? 'unauthorized' : null), job: { id: job.id, name: job.name, size: job.size, totalPages, colorSheets, bwSheets, colorMode: effectiveColorMode, costBdt, status: job.status } });
   } catch (e) {
     cleanup();
@@ -5521,6 +5681,57 @@ app.post('/api/jobs/:id/retry', requireGoogleUser, async (req, res) => {
   res.json({ ok: true, status: nextStatus, job: { id: memJob.id, name: memJob.name, status: nextStatus } });
 });
 
+app.post('/api/jobs/:id/start-duplex-back', requireGoogleUser, async (req, res) => {
+  const jobId = req.params.id;
+  const idx = jobs.findIndex(j => j.id === jobId);
+  if (idx === -1) {
+    return res.status(404).json({ error: 'Back-side print buffer expired. Please re-upload.' });
+  }
+  const memJob = jobs[idx];
+  if (!req.user.isAdmin && memJob.uid !== req.user.uid) {
+    return res.status(403).json({ error: 'Not allowed' });
+  }
+  if (memJob.status !== 'awaiting_duplex') {
+    return res.status(400).json({ error: `Job is already ${memJob.status}` });
+  }
+  if (!canRetryJobInMemory(memJob)) {
+    return res.status(410).json({ error: 'Back-side print buffer expired. Please re-upload.' });
+  }
+  const isAuthorized = req.user.isAdmin || Boolean((dbCache.users[memJob.uid] || {}).authorized);
+  const nextStatus = isAuthorized ? 'queued' : 'awaiting_admin';
+  jobs.splice(idx, 1);
+  memJob.status = nextStatus;
+  memJob.currentChunk = 0;
+  memJob.progress = 0;
+  jobs.push(memJob);
+  cacheUpsertJob({ id: memJob.id, status: nextStatus });
+  if (db) {
+    db.collection('print_jobs').doc(memJob.id).update({ status: nextStatus }).catch(() => {});
+  }
+  if (nextStatus === 'awaiting_admin') {
+    sendAdminTelegram(memJob, 'Duplex Side 2').catch(() => {});
+  }
+  console.log(`[Duplex] Started Side 2 job ${memJob.id} (${memJob.name}) -> ${nextStatus}`);
+  res.json({ ok: true, status: nextStatus, job: { id: memJob.id, name: memJob.name, status: nextStatus } });
+});
+
+app.post('/api/jobs/:id/skip-duplex-back', requireGoogleUser, async (req, res) => {
+  const jobId = req.params.id;
+  const memJob = jobs.find(j => j.id === jobId);
+  if (memJob) {
+    if (!req.user.isAdmin && memJob.uid !== req.user.uid) {
+      return res.status(403).json({ error: 'Not allowed' });
+    }
+    memJob.status = 'cancelled';
+    cleanupJobFiles(memJob);
+  }
+  cacheUpsertJob({ id: jobId, status: 'cancelled' });
+  if (db) {
+    db.collection('print_jobs').doc(jobId).update({ status: 'cancelled' }).catch(() => {});
+  }
+  res.json({ ok: true });
+});
+
 app.get('/api/esp/poll', requireDeviceToken, (req, res) => {
   lastEspSeen = Date.now();
   if (req.query.status) {
@@ -5667,7 +5878,12 @@ function getJobQueueMeta(jobId, status) {
     progress: pct,
     currentPage,
     waitingPages,
-    canRetry: (uiStatus === 'failed') && canRetryJobInMemory(mem)
+    canRetry: (uiStatus === 'failed') && canRetryJobInMemory(mem),
+    duplexPass: mem.duplexPass || 0,
+    duplexFrontJobId: mem.duplexFrontJobId || null,
+    duplexBackJobId: mem.duplexBackJobId || null,
+    duplexOddTrailing: Boolean(mem.duplexOddTrailing),
+    duplexTotalSheets: mem.duplexTotalSheets || 0
   };
 }
 
