@@ -745,7 +745,7 @@
           <option value="double">Double-Sided</option>
         </select>
         <div id="duplexHintWrap" class="hidden" style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);border-radius:10px;padding:9px 11px;margin-top:8px;font-size:12px;color:#bfdbfe;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span><b>2-Pass Manual Duplex:</b> Side 1 prints first, then pauses so you can flip &amp; re-insert paper.</span>
+          <span><b>Auto 2-Pass:</b> Odd pages (1, 3, 5...) print first, then the Flip Guide pops up automatically for Even pages (2, 4, 6...).</span>
           <button type="button" class="btn-mini" style="border-color:#38bdf8;color:#38bdf8;font-weight:600;" onclick="openDuplexAnimModal(false)">&#9654; Flip Animation</button>
         </div>
 
@@ -1159,9 +1159,13 @@
         &bull; <b>Check orientation:</b> Flip left-to-right like a book (long-edge) keeping <b>&#8593; TOP</b> pointing UP.<br>
         &bull; <b>Test first:</b> Try a 2&ndash;4 page test print before running a long document.
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn-ghost" style="padding:7px 12px; font-size:12px;" id="duplexPlayPauseBtn" onclick="toggleDuplexAnimPlay()">&#10074;&#10074; Pause</button>
-        <button type="button" class="btn-primary" style="width:auto; margin:0; padding:8px 18px; font-size:12.5px;" onclick="closeDuplexAnimModal()">Got It</button>
+        <div style="display:flex; gap:8px; align-items:center; margin-left:auto;">
+          <button type="button" class="btn-ghost hidden" id="duplexModalLaterBtn" style="padding:8px 12px; font-size:12px;" onclick="closeDuplexAnimModal()">Later</button>
+          <button type="button" class="btn-primary hidden" id="duplexModalPrintBtn" style="width:auto; margin:0; padding:8px 16px; font-size:12.5px; background:linear-gradient(135deg,#16a34a,#22c55e);" onclick="confirmDuplexSide2FromModal()">&#128424; Print Side 2 (Even Pages)</button>
+          <button type="button" class="btn-primary" id="duplexModalGotItBtn" style="width:auto; margin:0; padding:8px 18px; font-size:12.5px;" onclick="closeDuplexAnimModal()">Got It</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1609,13 +1613,30 @@
       }
     }
 
-    function openDuplexAnimModal(isOddPages = false) {
+    let activeDuplexBackJobId = null;
+    const autoShownDuplexIds = new Set();
+
+    function openDuplexAnimModal(isOddPages = false, backJobId = null) {
+      activeDuplexBackJobId = backJobId || null;
       const modal = document.getElementById('duplexAnimModal');
       const oddAlert = document.getElementById('duplexOddAlert');
+      const printBtn = document.getElementById('duplexModalPrintBtn');
+      const laterBtn = document.getElementById('duplexModalLaterBtn');
+      const gotItBtn = document.getElementById('duplexModalGotItBtn');
       if (oddAlert) oddAlert.classList.toggle('hidden', !isOddPages);
+      const hasJob = Boolean(activeDuplexBackJobId);
+      if (printBtn) printBtn.classList.toggle('hidden', !hasJob);
+      if (laterBtn) laterBtn.classList.toggle('hidden', !hasJob);
+      if (gotItBtn) gotItBtn.classList.toggle('hidden', hasJob);
       if (modal) modal.classList.remove('hidden');
       setDuplexStep(0, false);
       startDuplexAnimLoop();
+    }
+
+    async function confirmDuplexSide2FromModal() {
+      const jid = activeDuplexBackJobId;
+      closeDuplexAnimModal();
+      if (jid) await startDuplexBack(jid);
     }
 
     function closeDuplexAnimModal() {
@@ -3129,10 +3150,14 @@
             liveBanner.classList.remove('hidden');
             liveBanner.style.borderColor = 'rgba(34,197,94,0.6)';
             const oddWarn = duplexReadyJob.duplexOddTrailing ? ' • ⚠️ Remove top sheet (odd pages)!' : '';
-            document.getElementById('liveJobTitle').textContent = `🔄 Side 1 Done! Flip & re-insert paper for "${duplexReadyJob.name}"${oddWarn}`;
-            document.getElementById('liveJobEta').innerHTML = `<button type="button" class="btn-ghost" style="padding:3px 9px;font-size:11.5px;border-color:#93c5fd;color:#93c5fd;" onclick="openDuplexAnimModal(${Boolean(duplexReadyJob.duplexOddTrailing)})">&#9654; Flip Guide</button> <button type="button" class="btn-ghost" style="padding:3px 10px;font-size:11.5px;border-color:#22c55e;color:#4ade80;font-weight:700;margin-left:4px;" onclick="startDuplexBack('${duplexReadyJob.id}')">&#128424; Print Side 2</button> <button type="button" class="btn-ghost" style="padding:3px 7px;font-size:11px;margin-left:4px;" onclick="skipDuplexBack('${duplexReadyJob.id}')">Skip</button>`;
+            document.getElementById('liveJobTitle').textContent = `🔄 Side 1 (Odd Pages) Done! Flip & re-insert paper for "${duplexReadyJob.name}"${oddWarn}`;
+            document.getElementById('liveJobEta').innerHTML = `<button type="button" class="btn-ghost" style="padding:3px 9px;font-size:11.5px;border-color:#93c5fd;color:#93c5fd;" onclick="openDuplexAnimModal(${Boolean(duplexReadyJob.duplexOddTrailing)}, '${duplexReadyJob.id}')">&#9654; Flip Guide</button> <button type="button" class="btn-ghost" style="padding:3px 10px;font-size:11.5px;border-color:#22c55e;color:#4ade80;font-weight:700;margin-left:4px;" onclick="startDuplexBack('${duplexReadyJob.id}')">&#128424; Print Side 2</button> <button type="button" class="btn-ghost" style="padding:3px 7px;font-size:11px;margin-left:4px;" onclick="skipDuplexBack('${duplexReadyJob.id}')">Skip</button>`;
             document.getElementById('liveJobBarFill').style.background = 'linear-gradient(90deg, #22c55e, #38bdf8)';
             document.getElementById('liveJobBarFill').style.width = '50%';
+            if (!autoShownDuplexIds.has(duplexReadyJob.id)) {
+              autoShownDuplexIds.add(duplexReadyJob.id);
+              openDuplexAnimModal(Boolean(duplexReadyJob.duplexOddTrailing), duplexReadyJob.id);
+            }
           } else if (failedJob) {
             liveBanner.classList.remove('hidden');
             liveBanner.style.borderColor = 'rgba(248,113,113,0.55)';
@@ -3173,7 +3198,7 @@
               waitNote = `<div style="font-size:11px;color:#4ade80;margin-top:3px;">Done, your job started!</div>`;
             }
             const duplexBtns = (j.status === 'awaiting_duplex')
-              ? ` <button class="btn-ghost" style="padding:2px 8px;font-size:11px;margin-left:4px;border-color:#22c55e;color:#4ade80;font-weight:600;" onclick="startDuplexBack('${j.id}')">&#128424; Print Side 2</button><button class="btn-ghost" style="padding:2px 7px;font-size:11px;margin-left:3px;" onclick="openDuplexAnimModal(${Boolean(j.duplexOddTrailing)})">Guide</button>`
+              ? ` <button class="btn-ghost" style="padding:2px 8px;font-size:11px;margin-left:4px;border-color:#22c55e;color:#4ade80;font-weight:600;" onclick="startDuplexBack('${j.id}')">&#128424; Print Side 2</button><button class="btn-ghost" style="padding:2px 7px;font-size:11px;margin-left:3px;" onclick="openDuplexAnimModal(${Boolean(j.duplexOddTrailing)}, '${j.id}')">Guide</button>`
               : '';
             const releaseBtn = (isAdmin && j.status === 'awaiting_admin')
               ? ` <button class="btn-ghost" style="padding:2px 8px;font-size:11px;margin-left:4px;border-color:#22c55e;color:#4ade80;" onclick="releaseJob('${j.id}')">Start Print</button>`
